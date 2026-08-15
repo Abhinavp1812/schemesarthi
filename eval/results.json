@@ -1,0 +1,225 @@
+{
+  "generated_at": "2026-08-15T14:02:47+00:00",
+  "seed": 20260815,
+  "k": 10,
+  "n_profiles": 100,
+  "schemes_in_db": 4221,
+  "facet_rows": 59647,
+  "tier": "large",
+  "eligibility": {
+    "cases": 500,
+    "scored": 500,
+    "unanswered": 0,
+    "llm_call_failures": 0,
+    "accuracy": 0.73,
+    "negatives": 300,
+    "positives": 200,
+    "false_eligible": 2,
+    "false_eligible_rate": 0.0067,
+    "over_cautious": 106,
+    "over_cautious_rate": 0.53,
+    "accuracy_text_discoverable_negatives": 0.9123,
+    "text_discoverable_negatives": 228,
+    "accuracy_undiscoverable_negatives": 0.875,
+    "undiscoverable_negatives": 72,
+    "by_basis": {
+      "beneficiaryState": {
+        "n": 220,
+        "accuracy": 0.9455
+      },
+      "caste": {
+        "n": 19,
+        "accuracy": 0.7368
+      },
+      "disability": {
+        "n": 12,
+        "accuracy": 0.9167
+      },
+      "gender": {
+        "n": 20,
+        "accuracy": 0.9
+      },
+      "isBpl": {
+        "n": 7,
+        "accuracy": 1.0
+      },
+      "isStudent": {
+        "n": 15,
+        "accuracy": 0.5333
+      },
+      "minority": {
+        "n": 7,
+        "accuracy": 0.7143
+      },
+      "none": {
+        "n": 200,
+        "accuracy": 0.47
+      }
+    },
+    "confusion": {
+      "compatible->eligible": 23,
+      "compatible->needs_more_info": 71,
+      "compatible->not_eligible": 106,
+      "contradicted->eligible": 2,
+      "contradicted->needs_more_info": 27,
+      "contradicted->not_eligible": 271
+    },
+    "models": {
+      "ollama:qwen2.5:7b-instruct": 100
+    }
+  },
+  "retrieval": {
+    "dense only": {
+      "recall_at_10": 0.815,
+      "hits": 163,
+      "cases": 200,
+      "mean_rank_when_found": 2.11,
+      "mean_candidate_pool": 4221,
+      "median_latency_ms": 36
+    },
+    "BM25 only": {
+      "recall_at_10": 0.945,
+      "hits": 189,
+      "cases": 200,
+      "mean_rank_when_found": 1.5,
+      "mean_candidate_pool": 4221,
+      "median_latency_ms": 18
+    },
+    "hybrid, no pre-filter": {
+      "recall_at_10": 0.905,
+      "hits": 181,
+      "cases": 200,
+      "mean_rank_when_found": 1.5,
+      "mean_candidate_pool": 4221,
+      "median_latency_ms": 43
+    },
+    "full system": {
+      "recall_at_10": 0.98,
+      "hits": 196,
+      "cases": 200,
+      "mean_rank_when_found": 1.31,
+      "mean_candidate_pool": 315,
+      "median_latency_ms": 81
+    }
+  },
+  "golden": {
+    "cases": 14,
+    "skipped": 0,
+    "correct": 10,
+    "accuracy": 0.7143,
+    "details": [
+      {
+        "id": "pmsby-too-young",
+        "slug": "pmsby",
+        "expected": "not_eligible",
+        "predicted": "not_eligible",
+        "correct": true,
+        "quote": "aged between 18 years (completed) and 70 years"
+      },
+      {
+        "id": "pmsby-too-old",
+        "slug": "pmsby",
+        "expected": "not_eligible",
+        "predicted": "not_eligible",
+        "correct": true,
+        "quote": "aged between 18 years (completed) and 70 years"
+      },
+      {
+        "id": "pmsby-in-range-needs-bank-account",
+        "slug": "pmsby",
+        "expected": "needs_more_info",
+        "predicted": "needs_more_info",
+        "correct": true,
+        "quote": "Individual bank account holders of participating banks"
+      },
+      {
+        "id": "pmjjby-above-cap",
+        "slug": "pmjjby",
+        "expected": "not_eligible",
+        "predicted": "not_eligible",
+        "correct": true,
+        "quote": "The age of the applicant must be between 18 to 50 Years."
+      },
+      {
+        "id": "pmjjby-in-range-needs-account",
+        "slug": "pmjjby",
+        "expected": "needs_more_info",
+        "predicted": "needs_more_info",
+        "correct": true,
+        "quote": "The applicant must hold an individual bank / post office account."
+      },
+      {
+        "id": "apy-too-old",
+        "slug": "apy",
+        "expected": "not_eligible",
+        "predicted": "not_eligible",
+        "correct": true,
+        "quote": "The minimum age of joining APY is 18 years and maximum is 40 years."
+      },
+      {
+        "id": "standup-general-male",
+        "slug": "sui",
+        "expected": "not_eligible",
+        "predicted": "not_eligible",
+        "correct": true,
+        "quote": "If the applicant is a male, he must be from SC / ST category."
+      },
+      {
+        "id": "standup-sc-male-needs-more",
+        "slug": "sui",
+        "expected": "needs_more_info",
+        "predicted": "eligible",
+        "correct": false,
+        "quote": "The applicant must not be in default to any bank/financial institution."
+      },
+      {
+        "id": "post-st-general-student",
+        "slug": "post-st",
+        "expected": "not_eligible",
+        "predicted": "needs_more_info",
+        "correct": false,
+        "quote": "Only those candidates who belong to Scheduled Tribes"
+      },
+      {
+        "id": "pmuy-male",
+        "slug": "pmuy",
+        "expected": "not_eligible",
+        "predicted": "not_eligible",
+        "correct": true,
+        "quote": "An adult woman belonging to a poor household"
+      },
+      {
+        "id": "ignwps-eligible",
+        "slug": "ignwps",
+        "expected": "eligible",
+        "predicted": "needs_more_info",
+        "correct": false,
+        "quote": "The applicant must be a widow in the age group of 40-79 years."
+      },
+      {
+        "id": "ignwps-too-young",
+        "slug": "ignwps",
+        "expected": "not_eligible",
+        "predicted": "needs_more_info",
+        "correct": false,
+        "quote": "The applicant must be a widow in the age group of 40-79 years."
+      },
+      {
+        "id": "ignwps-bpl-unknown",
+        "slug": "ignwps",
+        "expected": "needs_more_info",
+        "predicted": "needs_more_info",
+        "correct": true,
+        "quote": "should belong to a household living below the poverty line"
+      },
+      {
+        "id": "ignwpsb-wrong-state",
+        "slug": "ignwpsb",
+        "expected": "not_eligible",
+        "predicted": "not_eligible",
+        "correct": true,
+        "quote": "The applicant should be a resident of Bihar."
+      }
+    ]
+  }
+}

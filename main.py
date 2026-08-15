@@ -1,22 +1,11 @@
-from fastapi import FastAPI
-from pydantic import BaseModel
-from langchain_core.messages import SystemMessage, HumanMessage
-from llm import get_llm
+"""Entry point, kept at the repo root so the documented command still works:
 
-app = FastAPI()
+    uvicorn main:app --reload
 
-class AskRequest(BaseModel):
-    question: str
+The application itself lives in `app/`; this is deliberately a one-liner so
+there is exactly one definition of the API.
+"""
 
-class AskResponse(BaseModel):
-    answer: str
-    model_used: str
-@app.post("/ask", response_model=AskResponse)
-def ask(request: AskRequest):
-    llm = get_llm()                             
-    messages = [
-        SystemMessage(content="You are SchemeSarthi, a helpful assistant that finds Indian government schemes matching the user's needs"), 
-        HumanMessage(content=request.question),   
-    ]
-    response = llm.invoke(messages)          
-    return AskResponse(answer=response.content, model_used="llama-3.3-70b-versatile")
+from app.api import app
+
+__all__ = ["app"]

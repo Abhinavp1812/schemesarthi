@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      # The suite is offline by design - no network, no LLM key, no crawled
+      # data - so CI needs neither secrets nor the 39 MB database.
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install fastapi "pydantic>=2.9" python-dotenv httpx \
+                      langchain-core langgraph langchain-groq \
+                      pytest pytest-asyncio ruff
+
+      - name: Lint
+        run: ruff check app eval tests scripts main.py
+
+      - name: Test
+        run: pytest tests -q

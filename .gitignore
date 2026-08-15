@@ -1,3 +1,18 @@
+# Secrets - never commit these
 .env
+
+# Environments
 venv/
+.venv/
 __pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Derived data. The database and the vector index are both rebuildable:
+#   python -m app.ingest.crawl --full
+#   python -m app.rag.index --rebuild
+data/
+
+# Local model cache
+.cache/

@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SchemeSarthi</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --ink: #14171f;
+    --muted: #5b6472;
+    --line: #e2e6ec;
+    --accent: #1a56db;
+    --ok-bg: #e7f6ec; --ok-ink: #10633a; --ok-line: #b6e0c6;
+    --maybe-bg: #fff6e2; --maybe-ink: #7a5200; --maybe-line: #f0d9a5;
+    --no-bg: #fdeceb; --no-ink: #97231d; --no-line: #f3c6c3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12141a; --panel: #1a1d25; --ink: #e8eaf0; --muted: #9aa3b2;
+      --line: #2b303b; --accent: #7aa2f7;
+      --ok-bg: #13291d; --ok-ink: #7fd6a2; --ok-line: #2c5740;
+      --maybe-bg: #2c2412; --maybe-ink: #e5bc6a; --maybe-line: #5b4820;
+      --no-bg: #2d1717; --no-ink: #f0a09a; --no-line: #5c2f2c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  header {
+    padding: 18px 20px; border-bottom: 1px solid var(--line); background: var(--panel);
+    position: sticky; top: 0; z-index: 5;
+  }
+  header h1 { margin: 0; font-size: 19px; letter-spacing: -0.2px; }
+  header p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+  #stats { float: right; font-size: 12px; color: var(--muted); text-align: right; }
+  main { max-width: 820px; margin: 0 auto; padding: 20px 16px 140px; }
+  .msg { margin: 14px 0; display: flex; }
+  .msg.user { justify-content: flex-end; }
+  .bubble {
+    padding: 11px 14px; border-radius: 14px; max-width: 92%;
+    border: 1px solid var(--line); background: var(--panel); white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .msg.user .bubble { background: var(--accent); color: #fff; border-color: transparent; }
+  .bubble a { color: var(--accent); }
+  .msg.user .bubble a { color: #fff; }
+  .verdicts { margin: 6px 0 0; display: grid; gap: 8px; }
+  .verdict {
+    border: 1px solid var(--line); border-left-width: 4px; border-radius: 10px;
+    padding: 9px 12px; background: var(--panel); font-size: 13.5px;
+  }
+  .verdict .name { font-weight: 600; }
+  .verdict .why { color: var(--muted); margin-top: 3px; }
+  .verdict.eligible { background: var(--ok-bg); border-left-color: var(--ok-line); }
+  .verdict.eligible .tag { color: var(--ok-ink); }
+  .verdict.needs_more_info { background: var(--maybe-bg); border-left-color: var(--maybe-line); }
+  .verdict.needs_more_info .tag { color: var(--maybe-ink); }
+  .verdict.not_eligible { background: var(--no-bg); border-left-color: var(--no-line); }
+  .verdict.not_eligible .tag { color: var(--no-ink); }
+  .tag { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; font-weight: 700; }
+  details.diag { margin-top: 8px; font-size: 12px; color: var(--muted); }
+  details.diag pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px; overflow-x: auto; margin: 6px 0 0;
+  }
+  footer {
+    position: fixed; bottom: 0; left: 0; right: 0; background: var(--panel);
+    border-top: 1px solid var(--line); padding: 12px 16px;
+  }
+  .composer { max-width: 820px; margin: 0 auto; display: flex; gap: 8px; }
+  input[type=text] {
+    flex: 1; padding: 11px 13px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--ink); font-size: 15px;
+  }
+  button {
+    padding: 11px 18px; border-radius: 10px; border: 0; background: var(--accent);
+    color: #fff; font-weight: 600; cursor: pointer; font-size: 15px;
+  }
+  button:disabled { opacity: .55; cursor: default; }
+  .examples { max-width: 820px; margin: 8px auto 0; display: flex; gap: 6px; flex-wrap: wrap; }
+  .examples button {
+    background: transparent; color: var(--muted); border: 1px solid var(--line);
+    font-size: 12px; font-weight: 500; padding: 5px 10px; border-radius: 20px;
+  }
+  .dots::after { content: ""; animation: dots 1.2s steps(4, end) infinite; }
+  @keyframes dots { 0%{content:""} 25%{content:"."} 50%{content:".."} 75%{content:"..."} }
+</style>
+</head>
+<body>
+<header>
+  <div id="stats">checking…</div>
+  <h1>SchemeSarthi</h1>
+  <p>Which Indian government schemes are you eligible for? Ask in English, Hindi or Hinglish.</p>
+</header>
+
+<main id="chat">
+  <div class="msg bot"><div class="bubble">Namaste. Tell me a little about yourself and what you need — for example <em>"UP mein rehne wali 19 saal ki student, scholarship chahiye"</em> — and I'll check which schemes you qualify for.</div></div>
+</main>
+
+<footer>
+  <form class="composer" id="form">
+    <input type="text" id="input" placeholder="Type your question…" autocomplete="off" autofocus>
+    <button type="submit" id="send">Send</button>
+  </form>
+  <div class="examples" id="examples"></div>
+</footer>
+
+<script>
+const chat = document.getElementById('chat');
+const form = document.getElementById('form');
+const input = document.getElementById('input');
+const send = document.getElementById('send');
+let sessionId = null;
+
+const EXAMPLES = [
+  "meri beti 19 saal ki hai, UP mein, college scholarship chahiye",
+  "I am a 65 year old widow in Bihar, is there a pension for me?",
+  "kisan hoon Maharashtra se, tractor ke liye subsidy",
+  "SC student from Tamil Nadu, need help with college fees",
+];
+
+for (const text of EXAMPLES) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = text.length > 46 ? text.slice(0, 44) + '…' : text;
+  b.title = text;
+  b.onclick = () => { input.value = text; form.requestSubmit(); };
+  document.getElementById('examples').appendChild(b);
+}
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+function addMessage(role, text) {
+  const msg = el('div', 'msg ' + role);
+  const bubble = el('div', 'bubble');
+  bubble.innerHTML = linkify(text);
+  msg.appendChild(bubble);
+  chat.appendChild(msg);
+  window.scrollTo(0, document.body.scrollHeight);
+  return bubble;
+}
+
+// Markdown links only; everything else is escaped. The answer is model output,
+// so it is never trusted as HTML.
+function linkify(text) {
+  const escaped = text
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return escaped.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+    (_m, label, url) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`);
+}
+
+function addVerdicts(verdicts) {
+  if (!verdicts || !verdicts.length) return;
+  const wrap = el('div', 'verdicts');
+  const label = { eligible: 'Likely eligible', needs_more_info: 'Needs more info', not_eligible: 'Not eligible' };
+  for (const v of verdicts) {
+    const card = el('div', 'verdict ' + v.status);
+    card.appendChild(el('div', 'tag', label[v.status] || v.status));
+    const name = el('div', 'name');
+    const a = el('a', null, v.scheme_name);
+    a.href = v.source_url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    name.appendChild(a);
+    card.appendChild(name);
+    if (v.reason) card.appendChild(el('div', 'why', v.reason));
+    if (v.missing_info && v.missing_info.length) {
+      card.appendChild(el('div', 'why', 'Needed: ' + v.missing_info.join(', ')));
+    }
+    wrap.appendChild(card);
+  }
+  chat.appendChild(wrap);
+}
+
+function addDiagnostics(data) {
+  const r = data.retrieval || {};
+  if (!r.total_schemes) return;
+  const d = el('details', 'diag');
+  d.appendChild(el('summary', null,
+    `How this was found: ${r.candidates_after_prefilter} of ${r.total_schemes} schemes passed the eligibility pre-filter · ${data.latency_ms} ms`));
+  const pre = el('pre', null, JSON.stringify({
+    prefilter: r.prefilter, search_query: r.query_used,
+    dense_hits: r.dense_hits, lexical_hits: r.lexical_hits,
+    models: data.model_used,
+  }, null, 2));
+  d.appendChild(pre);
+  chat.appendChild(d);
+}
+
+form.onsubmit = async (event) => {
+  event.preventDefault();
+  const text = input.value.trim();
+  if (!text) return;
+  addMessage('user', text);
+  input.value = '';
+  send.disabled = true;
+  const pending = addMessage('bot', 'Checking schemes');
+  pending.classList.add('dots');
+
+  try {
+    const response = await fetch('/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: text, session_id: sessionId }),
+    });
+    if (!response.ok) {
+      const detail = await response.json().catch(() => ({}));
+      throw new Error(detail.detail || `HTTP ${response.status}`);
+    }
+    const data = await response.json();
+    sessionId = data.session_id;
+    pending.classList.remove('dots');
+    pending.innerHTML = linkify(data.answer || '(no answer)');
+    addVerdicts(data.verdicts);
+    addDiagnostics(data);
+  } catch (err) {
+    pending.classList.remove('dots');
+    pending.textContent = 'Error: ' + err.message;
+  } finally {
+    send.disabled = false;
+    input.focus();
+    window.scrollTo(0, document.body.scrollHeight);
+  }
+};
+
+fetch('/health').then(r => r.json()).then(h => {
+  document.getElementById('stats').innerHTML =
+    `${h.schemes_indexed.toLocaleString()} schemes · ${h.chunks_indexed.toLocaleString()} chunks<br>${h.llm_provider || 'no LLM'} · ${h.status}`;
+}).catch(() => { document.getElementById('stats').textContent = 'offline'; });
+</script>
+</body>
+</html>

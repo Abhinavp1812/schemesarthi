@@ -1,0 +1,91 @@
+name: Weekly scheme sync
+
+# Government schemes change: new ones launch, criteria are revised, old ones
+# close. A snapshot taken once is wrong within a month, so the catalogue
+# re-crawls itself every week and reports what moved.
+on:
+  schedule:
+    - cron: "0 2 * * 1"   # Mondays, 02:00 UTC (07:30 IST)
+  workflow_dispatch:       # and on demand
+
+concurrency:
+  group: scheme-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # The database is derived data and 39 MB, so it is cached rather than
+      # committed. Restoring last week's copy is what makes change detection
+      # meaningful: without a baseline every scheme looks new.
+      - name: Restore last week's database
+        uses: actions/cache/restore@v4
+        with:
+          path: data
+          key: schemes-db-${{ github.run_id }}
+          restore-keys: |
+            schemes-db-
+
+      - name: Sync catalogue
+        run: python -m app.ingest.crawl --sync
+
+      - name: Re-embed only what changed
+        run: python -m app.rag.index
+
+      - name: Save database
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data
+          key: schemes-db-${{ github.run_id }}
+
+      - name: Write job summary
+        if: always()
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          from app import db
+          with db.session() as conn:
+              report = db.last_sync(conn)
+              counts = db.counts(conn)
+          print("## Weekly scheme sync\n")
+          if report is None:
+              print("No sync report was recorded - the crawl did not complete.")
+          else:
+              print("| Outcome | Count |")
+              print("|---|---|")
+              for field in ("added", "updated", "unchanged", "retired", "failed", "total_seen"):
+                  print(f"| {field} | {getattr(report, field)} |")
+              print()
+              if report.notes:
+                  print("### Notes\n")
+                  for note in report.notes:
+                      print(f"- {note}")
+          print("\n### Catalogue\n")
+          print("| Metric | Value |")
+          print("|---|---|")
+          for key, value in counts.items():
+              print(f"| {key} | {value:,} |")
+          PY
+
+      - name: Upload sync report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sync-report
+          path: data/schemes.db
+          retention-days: 14
+          if-no-files-found: warn

@@ -1,0 +1,26 @@
+[project]
+name = "schemesarthi"
+version = "1.0.0"
+description = "Eligibility-aware retrieval and multi-agent reasoning over Indian government welfare schemes"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "strict"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
+addopts = "-q --strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+# Preserved verbatim as a record of how the project was built: the first working
+# LLM call, and the throwaway script used to reverse-engineer the myScheme API.
+# They are history, not maintained code, so they are not held to its standards.
+exclude = ["scripts/hello_llm.py", "scripts/recon_fetch.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["B008"]  # FastAPI's Depends/Query defaults are the documented idiom
