@@ -236,6 +236,9 @@ class AskResponse(BaseModel):
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=2000)
     session_id: str | None = None
+    # A caller may supply known facts directly instead of stating them in prose.
+    # Merged into whatever the session has already learned, never replacing it.
+    profile: UserProfile | None = None
 
 
 class ChatResponse(AskResponse):

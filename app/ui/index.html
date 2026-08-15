@@ -3,237 +3,505 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SchemeSarthi</title>
+<title>SchemeSarthi console</title>
 <style>
   :root {
-    --bg: #f6f7f9;
-    --panel: #ffffff;
-    --ink: #14171f;
-    --muted: #5b6472;
-    --line: #e2e6ec;
-    --accent: #1a56db;
-    --ok-bg: #e7f6ec; --ok-ink: #10633a; --ok-line: #b6e0c6;
-    --maybe-bg: #fff6e2; --maybe-ink: #7a5200; --maybe-line: #f0d9a5;
-    --no-bg: #fdeceb; --no-ink: #97231d; --no-line: #f3c6c3;
+    --bg:#f5f6f8; --panel:#fff; --ink:#14171f; --muted:#5b6472; --line:#e2e6ec;
+    --accent:#1a56db; --accent-soft:#e8effc; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --ok-bg:#e7f6ec; --ok-ink:#0f6337; --ok-line:#37a06a;
+    --maybe-bg:#fff6e2; --maybe-ink:#7a5200; --maybe-line:#d9a520;
+    --no-bg:#fdeceb; --no-ink:#97231d; --no-line:#d4544c;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #12141a; --panel: #1a1d25; --ink: #e8eaf0; --muted: #9aa3b2;
-      --line: #2b303b; --accent: #7aa2f7;
-      --ok-bg: #13291d; --ok-ink: #7fd6a2; --ok-line: #2c5740;
-      --maybe-bg: #2c2412; --maybe-ink: #e5bc6a; --maybe-line: #5b4820;
-      --no-bg: #2d1717; --no-ink: #f0a09a; --no-line: #5c2f2c;
+      --bg:#0f1116; --panel:#171a21; --ink:#e8eaf0; --muted:#98a1b0; --line:#272c36;
+      --accent:#7aa2f7; --accent-soft:#1b2440;
+      --ok-bg:#12291d; --ok-ink:#7fd6a2; --ok-line:#2f6b48;
+      --maybe-bg:#2b2412; --maybe-ink:#e5bc6a; --maybe-line:#6b5524;
+      --no-bg:#2c1717; --no-ink:#f0a09a; --no-line:#6b3733;
     }
   }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  }
-  header {
-    padding: 18px 20px; border-bottom: 1px solid var(--line); background: var(--panel);
-    position: sticky; top: 0; z-index: 5;
-  }
-  header h1 { margin: 0; font-size: 19px; letter-spacing: -0.2px; }
-  header p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
-  #stats { float: right; font-size: 12px; color: var(--muted); text-align: right; }
-  main { max-width: 820px; margin: 0 auto; padding: 20px 16px 140px; }
-  .msg { margin: 14px 0; display: flex; }
-  .msg.user { justify-content: flex-end; }
-  .bubble {
-    padding: 11px 14px; border-radius: 14px; max-width: 92%;
-    border: 1px solid var(--line); background: var(--panel); white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-  .msg.user .bubble { background: var(--accent); color: #fff; border-color: transparent; }
-  .bubble a { color: var(--accent); }
-  .msg.user .bubble a { color: #fff; }
-  .verdicts { margin: 6px 0 0; display: grid; gap: 8px; }
-  .verdict {
-    border: 1px solid var(--line); border-left-width: 4px; border-radius: 10px;
-    padding: 9px 12px; background: var(--panel); font-size: 13.5px;
-  }
-  .verdict .name { font-weight: 600; }
-  .verdict .why { color: var(--muted); margin-top: 3px; }
-  .verdict.eligible { background: var(--ok-bg); border-left-color: var(--ok-line); }
-  .verdict.eligible .tag { color: var(--ok-ink); }
-  .verdict.needs_more_info { background: var(--maybe-bg); border-left-color: var(--maybe-line); }
-  .verdict.needs_more_info .tag { color: var(--maybe-ink); }
-  .verdict.not_eligible { background: var(--no-bg); border-left-color: var(--no-line); }
-  .verdict.not_eligible .tag { color: var(--no-ink); }
-  .tag { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; font-weight: 700; }
-  details.diag { margin-top: 8px; font-size: 12px; color: var(--muted); }
-  details.diag pre {
-    background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
-    padding: 8px; overflow-x: auto; margin: 6px 0 0;
-  }
-  footer {
-    position: fixed; bottom: 0; left: 0; right: 0; background: var(--panel);
-    border-top: 1px solid var(--line); padding: 12px 16px;
-  }
-  .composer { max-width: 820px; margin: 0 auto; display: flex; gap: 8px; }
-  input[type=text] {
-    flex: 1; padding: 11px 13px; border-radius: 10px; border: 1px solid var(--line);
-    background: var(--bg); color: var(--ink); font-size: 15px;
-  }
-  button {
-    padding: 11px 18px; border-radius: 10px; border: 0; background: var(--accent);
-    color: #fff; font-weight: 600; cursor: pointer; font-size: 15px;
-  }
-  button:disabled { opacity: .55; cursor: default; }
-  .examples { max-width: 820px; margin: 8px auto 0; display: flex; gap: 6px; flex-wrap: wrap; }
-  .examples button {
-    background: transparent; color: var(--muted); border: 1px solid var(--line);
-    font-size: 12px; font-weight: 500; padding: 5px 10px; border-radius: 20px;
-  }
-  .dots::after { content: ""; animation: dots 1.2s steps(4, end) infinite; }
-  @keyframes dots { 0%{content:""} 25%{content:"."} 50%{content:".."} 75%{content:"..."} }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  a{color:var(--accent)}
+  header{background:var(--panel);border-bottom:1px solid var(--line);padding:12px 18px;
+         position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  h1{margin:0;font-size:16px;letter-spacing:-.2px;white-space:nowrap}
+  h1 span{color:var(--muted);font-weight:400;font-size:13px;margin-left:8px}
+  #stats{margin-left:auto;font-size:12px;color:var(--muted);text-align:right;font-family:var(--mono)}
+  nav{display:flex;gap:4px;background:var(--panel);border-bottom:1px solid var(--line);
+      padding:0 14px;position:sticky;top:53px;z-index:19;overflow-x:auto}
+  nav button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);
+             padding:10px 14px;font-size:14px;cursor:pointer;white-space:nowrap;font-weight:500}
+  nav button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}
+  main{max-width:1080px;margin:0 auto;padding:18px 16px 90px}
+  section[hidden]{display:none}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+  .card h2{margin:0 0 4px;font-size:14px}
+  .card p.hint{margin:0 0 12px;color:var(--muted);font-size:13px}
+  label{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;
+        color:var(--muted);margin-bottom:4px;font-weight:600}
+  input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+        background:var(--bg);color:var(--ink);font-size:14px;font-family:inherit}
+  textarea{resize:vertical;min-height:64px}
+  .grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+  .row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+  button.go{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;
+            font-weight:600;font-size:14px;cursor:pointer}
+  button.go:disabled{opacity:.5;cursor:default}
+  button.ghost{background:transparent;border:1px solid var(--line);color:var(--muted);
+               border-radius:20px;padding:5px 11px;font-size:12px;cursor:pointer}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .msg{margin:12px 0;display:flex}
+  .msg.user{justify-content:flex-end}
+  .bubble{padding:10px 13px;border-radius:13px;max-width:88%;border:1px solid var(--line);
+          background:var(--panel);white-space:pre-wrap;overflow-wrap:anywhere}
+  .msg.user .bubble{background:var(--accent);color:#fff;border-color:transparent}
+  .msg.user .bubble a{color:#fff}
+  .verdict{border:1px solid var(--line);border-left-width:4px;border-radius:9px;
+           padding:9px 12px;margin-top:8px;font-size:13.5px}
+  .verdict .tag{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;font-weight:700}
+  .verdict .why{color:var(--muted);margin-top:3px}
+  .eligible{background:var(--ok-bg);border-left-color:var(--ok-line)} .eligible .tag{color:var(--ok-ink)}
+  .needs_more_info{background:var(--maybe-bg);border-left-color:var(--maybe-line)} .needs_more_info .tag{color:var(--maybe-ink)}
+  .not_eligible{background:var(--no-bg);border-left-color:var(--no-line)} .not_eligible .tag{color:var(--no-ink)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+  td.num,th.num{text-align:right;font-family:var(--mono)}
+  .scroll{overflow-x:auto}
+  .pill{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:20px;
+        padding:2px 9px;font-size:11.5px;font-weight:600;font-family:var(--mono)}
+  .kpi{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}
+  .kpi div{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:11px}
+  .kpi b{display:block;font-size:22px;line-height:1.25;font-family:var(--mono)}
+  .kpi small{color:var(--muted);font-size:11.5px}
+  pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px;
+      overflow-x:auto;font-size:12px;font-family:var(--mono);margin:6px 0 0}
+  details summary{cursor:pointer;color:var(--muted);font-size:12.5px}
+  .facets span{display:inline-block;background:var(--bg);border:1px solid var(--line);
+               border-radius:6px;padding:2px 7px;margin:2px 3px 2px 0;font-size:12px;font-family:var(--mono)}
+  .spin::after{content:"";animation:d 1.2s steps(4,end) infinite}
+  @keyframes d{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+  .err{color:var(--no-ink);background:var(--no-bg);border:1px solid var(--no-line);
+       border-radius:8px;padding:9px;font-size:13px}
 </style>
 </head>
 <body>
 <header>
+  <h1>SchemeSarthi <span>evaluation console</span></h1>
   <div id="stats">checking…</div>
-  <h1>SchemeSarthi</h1>
-  <p>Which Indian government schemes are you eligible for? Ask in English, Hindi or Hinglish.</p>
 </header>
 
-<main id="chat">
-  <div class="msg bot"><div class="bubble">Namaste. Tell me a little about yourself and what you need — for example <em>"UP mein rehne wali 19 saal ki student, scholarship chahiye"</em> — and I'll check which schemes you qualify for.</div></div>
+<nav id="tabs">
+  <button data-tab="ask" aria-selected="true">Ask</button>
+  <button data-tab="retrieval" aria-selected="false">Retrieval inspector</button>
+  <button data-tab="schemes" aria-selected="false">Scheme browser</button>
+  <button data-tab="evals" aria-selected="false">Eval results</button>
+</nav>
+
+<main>
+  <!-- ───────────── ASK ───────────── -->
+  <section id="tab-ask">
+    <div class="card">
+      <h2>Profile (optional)</h2>
+      <p class="hint">Leave blank to let the agent extract everything from your message. Fill it in
+        to test the structured pre-filter directly — it becomes a hard gate on what can be returned.</p>
+      <div class="grid">
+        <div><label>Age</label><input type="number" id="p-age" min="0" max="120" placeholder="any"></div>
+        <div><label>Gender</label><select id="p-gender"><option value="">any</option>
+          <option>Female</option><option>Male</option><option>Transgender</option></select></div>
+        <div><label>State</label><select id="p-state"><option value="">any</option></select></div>
+        <div><label>Category</label><select id="p-caste"><option value="">any</option>
+          <option>General</option><option>Scheduled Caste (SC)</option><option>Scheduled Tribe (ST)</option>
+          <option>Other Backward Class (OBC)</option></select></div>
+        <div><label>Marital status</label><select id="p-marital"><option value="">any</option>
+          <option>Never Married</option><option>Married</option><option>Widowed</option>
+          <option>Divorced</option><option>Separated</option></select></div>
+        <div><label>BPL card</label><select id="p-bpl"><option value="">unknown</option>
+          <option value="true">yes</option><option value="false">no</option></select></div>
+        <div><label>Student</label><select id="p-student"><option value="">unknown</option>
+          <option value="true">yes</option><option value="false">no</option></select></div>
+        <div><label>Disabled</label><select id="p-disabled"><option value="">unknown</option>
+          <option value="true">yes</option><option value="false">no</option></select></div>
+      </div>
+      <div class="chips" style="margin-top:10px">
+        <button class="ghost" id="clear-profile">Clear profile</button>
+        <button class="ghost" id="new-session">New conversation</button>
+        <span id="session-note" style="font-size:12px;color:var(--muted);align-self:center"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Conversation</h2>
+      <p class="hint">A profile above is sent with every message and forces a search. With no profile,
+        the agent may ask a follow-up question first — that is the intended behaviour, not a failure.</p>
+      <div id="chat"></div>
+      <div class="row" style="margin-top:12px">
+        <input type="text" id="q" placeholder="e.g. meri beti 19 saal ki hai, UP mein scholarship chahiye"
+               style="flex:1;min-width:240px">
+        <button class="go" id="send">Send</button>
+      </div>
+      <div class="chips" id="examples"></div>
+    </div>
+  </section>
+
+  <!-- ───────────── RETRIEVAL ───────────── -->
+  <section id="tab-retrieval" hidden>
+    <div class="card">
+      <h2>Retrieval inspector</h2>
+      <p class="hint">No LLM — returns in milliseconds. This is how you tell a <em>retrieval</em>
+        failure from a <em>reasoning</em> failure: it shows how many schemes survived the structured
+        pre-filter, and how the dense and BM25 rankings each voted.</p>
+      <div class="grid">
+        <div><label>Query</label><input type="text" id="r-query" value="scholarship for girl student"></div>
+        <div><label>Age</label><input type="number" id="r-age" value="19" min="0" max="120"></div>
+        <div><label>Gender</label><select id="r-gender"><option value="">any</option>
+          <option selected>Female</option><option>Male</option><option>Transgender</option></select></div>
+        <div><label>State</label><select id="r-state"><option value="">any</option></select></div>
+        <div><label>Top K</label><input type="number" id="r-k" value="10" min="1" max="20"></div>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="go" id="r-go">Run retrieval</button></div>
+    </div>
+    <div id="r-out"></div>
+  </section>
+
+  <!-- ───────────── SCHEMES ───────────── -->
+  <section id="tab-schemes" hidden>
+    <div class="card">
+      <h2>Scheme browser</h2>
+      <p class="hint">Every scheme shows its <strong>recovered facets</strong> — the structured
+        eligibility inverted out of the portal's own search. Compare them against the published
+        prose to audit any verdict the agent gives.</p>
+      <div class="row">
+        <div style="flex:2;min-width:200px"><label>Search by name</label>
+          <input type="text" id="s-q" placeholder="e.g. widow pension"></div>
+        <div style="flex:1;min-width:150px"><label>State</label>
+          <select id="s-state"><option value="">all</option></select></div>
+        <button class="go" id="s-go">Search</button>
+      </div>
+    </div>
+    <div id="s-out"></div>
+    <div id="s-detail"></div>
+  </section>
+
+  <!-- ───────────── EVALS ───────────── -->
+  <section id="tab-evals" hidden>
+    <div id="e-out" class="card">loading…</div>
+  </section>
 </main>
 
-<footer>
-  <form class="composer" id="form">
-    <input type="text" id="input" placeholder="Type your question…" autocomplete="off" autofocus>
-    <button type="submit" id="send">Send</button>
-  </form>
-  <div class="examples" id="examples"></div>
-</footer>
-
 <script>
-const chat = document.getElementById('chat');
-const form = document.getElementById('form');
-const input = document.getElementById('input');
-const send = document.getElementById('send');
-let sessionId = null;
-
-const EXAMPLES = [
-  "meri beti 19 saal ki hai, UP mein, college scholarship chahiye",
-  "I am a 65 year old widow in Bihar, is there a pension for me?",
-  "kisan hoon Maharashtra se, tractor ke liye subsidy",
-  "SC student from Tamil Nadu, need help with college fees",
-];
-
-for (const text of EXAMPLES) {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.textContent = text.length > 46 ? text.slice(0, 44) + '…' : text;
-  b.title = text;
-  b.onclick = () => { input.value = text; form.requestSubmit(); };
-  document.getElementById('examples').appendChild(b);
+const STATES = ["Andaman and Nicobar Islands","Andhra Pradesh","Arunachal Pradesh","Assam","Bihar",
+"Chandigarh","Chhattisgarh","Dadra & Nagar Haveli and Daman & Diu","Delhi","Goa","Gujarat","Haryana",
+"Himachal Pradesh","Jammu and Kashmir","Jharkhand","Karnataka","Kerala","Ladakh","Lakshadweep",
+"Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Puducherry",
+"Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand",
+"West Bengal"];
+for (const id of ["p-state","r-state","s-state"]) {
+  const sel = document.getElementById(id);
+  for (const st of STATES) sel.add(new Option(st, st));
 }
+document.getElementById("r-state").value = "Uttar Pradesh";
 
-function el(tag, cls, text) {
-  const n = document.createElement(tag);
-  if (cls) n.className = cls;
-  if (text !== undefined) n.textContent = text;
-  return n;
-}
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+// Model output is never trusted as HTML: escape everything, then re-enable
+// markdown links only.
+const linkify = (t) => esc(t).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+  (_m,l,u)=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${l}</a>`);
+const VERDICT_LABEL = {eligible:"Likely eligible", needs_more_info:"Needs more info", not_eligible:"Not eligible"};
 
-function addMessage(role, text) {
-  const msg = el('div', 'msg ' + role);
-  const bubble = el('div', 'bubble');
-  bubble.innerHTML = linkify(text);
-  msg.appendChild(bubble);
-  chat.appendChild(msg);
-  window.scrollTo(0, document.body.scrollHeight);
-  return bubble;
-}
-
-// Markdown links only; everything else is escaped. The answer is model output,
-// so it is never trusted as HTML.
-function linkify(text) {
-  const escaped = text
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  return escaped.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
-    (_m, label, url) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`);
-}
-
-function addVerdicts(verdicts) {
-  if (!verdicts || !verdicts.length) return;
-  const wrap = el('div', 'verdicts');
-  const label = { eligible: 'Likely eligible', needs_more_info: 'Needs more info', not_eligible: 'Not eligible' };
-  for (const v of verdicts) {
-    const card = el('div', 'verdict ' + v.status);
-    card.appendChild(el('div', 'tag', label[v.status] || v.status));
-    const name = el('div', 'name');
-    const a = el('a', null, v.scheme_name);
-    a.href = v.source_url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-    name.appendChild(a);
-    card.appendChild(name);
-    if (v.reason) card.appendChild(el('div', 'why', v.reason));
-    if (v.missing_info && v.missing_info.length) {
-      card.appendChild(el('div', 'why', 'Needed: ' + v.missing_info.join(', ')));
-    }
-    wrap.appendChild(card);
+async function api(path, opts) {
+  const res = await fetch(path, opts);
+  if (!res.ok) {
+    let detail = `HTTP ${res.status}`;
+    try { detail = (await res.json()).detail || detail; } catch {}
+    throw new Error(detail);
   }
-  chat.appendChild(wrap);
+  return res.json();
 }
 
-function addDiagnostics(data) {
-  const r = data.retrieval || {};
-  if (!r.total_schemes) return;
-  const d = el('details', 'diag');
-  d.appendChild(el('summary', null,
-    `How this was found: ${r.candidates_after_prefilter} of ${r.total_schemes} schemes passed the eligibility pre-filter · ${data.latency_ms} ms`));
-  const pre = el('pre', null, JSON.stringify({
-    prefilter: r.prefilter, search_query: r.query_used,
-    dense_hits: r.dense_hits, lexical_hits: r.lexical_hits,
-    models: data.model_used,
-  }, null, 2));
-  d.appendChild(pre);
-  chat.appendChild(d);
+// ── tabs ───────────────────────────────────────────────────────────────
+$("tabs").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-tab]");
+  if (!btn) return;
+  for (const b of $("tabs").children) b.setAttribute("aria-selected", String(b === btn));
+  for (const t of ["ask","retrieval","schemes","evals"])
+    $("tab-"+t).hidden = (t !== btn.dataset.tab);
+  if (btn.dataset.tab === "evals") loadEvals();
+  if (btn.dataset.tab === "schemes" && !$("s-out").dataset.loaded) searchSchemes();
+});
+
+// ── profile ────────────────────────────────────────────────────────────
+function readProfile(prefix) {
+  const val = (k) => { const el = $(prefix + k); return el && el.value ? el.value : null; };
+  const bool = (k) => { const v = val(k); return v === null ? null : v === "true"; };
+  const p = {};
+  const age = val("age"); if (age) p.age = Number(age);
+  const map = {gender:"gender", state:"state", caste:"caste", marital:"marital_status"};
+  for (const [k, field] of Object.entries(map)) { const v = val(k); if (v) p[field] = v; }
+  for (const [k, field] of [["bpl","is_bpl"],["student","is_student"],["disabled","is_disabled"]]) {
+    const v = bool(k); if (v !== null) p[field] = v;
+  }
+  return Object.keys(p).length ? p : null;
 }
 
-form.onsubmit = async (event) => {
-  event.preventDefault();
-  const text = input.value.trim();
+$("clear-profile").onclick = () => {
+  for (const id of ["p-age","p-gender","p-state","p-caste","p-marital","p-bpl","p-student","p-disabled"])
+    $(id).value = "";
+};
+
+// ── ask ────────────────────────────────────────────────────────────────
+let sessionId = null;
+const EXAMPLES = [
+  "meri beti 19 saal ki hai, UP mein rehti hai, college ke liye scholarship chahiye",
+  "I am a 65 year old widow living in Bihar. Is there any pension for me?",
+  "kisan hoon Maharashtra se, kheti ke liye koi madad milegi kya?",
+  "I am a 30 year old SC woman in Karnataka, I want to start a small business",
+];
+for (const text of EXAMPLES) {
+  const b = document.createElement("button");
+  b.className = "ghost";
+  b.textContent = text.length > 52 ? text.slice(0,50) + "…" : text;
+  b.title = text;
+  b.onclick = () => { $("q").value = text; ask(); };
+  $("examples").appendChild(b);
+}
+
+$("new-session").onclick = () => {
+  sessionId = null; $("chat").innerHTML = "";
+  $("session-note").textContent = "started a fresh conversation";
+};
+
+function bubble(role, html) {
+  const wrap = document.createElement("div");
+  wrap.className = "msg " + role;
+  const b = document.createElement("div");
+  b.className = "bubble";
+  b.innerHTML = html;
+  wrap.appendChild(b);
+  $("chat").appendChild(wrap);
+  wrap.scrollIntoView({block:"nearest"});
+  return b;
+}
+
+async function ask() {
+  const text = $("q").value.trim();
   if (!text) return;
-  addMessage('user', text);
-  input.value = '';
-  send.disabled = true;
-  const pending = addMessage('bot', 'Checking schemes');
-  pending.classList.add('dots');
-
+  bubble("user", esc(text));
+  $("q").value = "";
+  $("send").disabled = true;
+  const pending = bubble("bot", "Checking schemes");
+  pending.classList.add("spin");
+  const t0 = performance.now();
   try {
-    const response = await fetch('/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: text, session_id: sessionId }),
+    const profile = readProfile("p-");
+    const data = await api("/chat", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({message:text, session_id:sessionId, profile}),
     });
-    if (!response.ok) {
-      const detail = await response.json().catch(() => ({}));
-      throw new Error(detail.detail || `HTTP ${response.status}`);
-    }
-    const data = await response.json();
     sessionId = data.session_id;
-    pending.classList.remove('dots');
-    pending.innerHTML = linkify(data.answer || '(no answer)');
-    addVerdicts(data.verdicts);
-    addDiagnostics(data);
+    $("session-note").textContent = "session " + sessionId.slice(0,8);
+    pending.classList.remove("spin");
+    pending.innerHTML = linkify(data.answer || "(no answer)");
+
+    for (const v of data.verdicts || []) {
+      const card = document.createElement("div");
+      card.className = "verdict " + v.status;
+      card.innerHTML =
+        `<div class="tag">${esc(VERDICT_LABEL[v.status] || v.status)}` +
+        ` · confidence ${(v.confidence ?? 0).toFixed(2)}</div>` +
+        `<div><a href="${esc(v.source_url)}" target="_blank" rel="noopener noreferrer">${esc(v.scheme_name)}</a></div>` +
+        (v.reason ? `<div class="why">${esc(v.reason)}</div>` : "") +
+        (v.met_criteria?.length ? `<div class="why">✓ ${esc(v.met_criteria.slice(0,3).join(" · "))}</div>` : "") +
+        (v.unmet_criteria?.length ? `<div class="why">✗ ${esc(v.unmet_criteria.slice(0,3).join(" · "))}</div>` : "") +
+        (v.missing_info?.length ? `<div class="why">needs: ${esc(v.missing_info.slice(0,3).join(", "))}</div>` : "");
+      $("chat").appendChild(card);
+    }
+
+    const r = data.retrieval || {};
+    const det = document.createElement("details");
+    det.innerHTML =
+      `<summary>How this was decided — ${r.candidates_after_prefilter ?? "?"} of ${r.total_schemes ?? "?"} schemes passed the pre-filter · ${Math.round((performance.now()-t0))} ms round trip</summary>` +
+      `<pre>${esc(JSON.stringify({
+        extracted_profile: Object.fromEntries(Object.entries(data.profile||{}).filter(([,v])=>v!==null)),
+        search_query: r.query_used, prefilter: r.prefilter,
+        dense_hits: r.dense_hits, lexical_hits: r.lexical_hits, models: data.model_used,
+      }, null, 2))}</pre>`;
+    $("chat").appendChild(det);
+    det.scrollIntoView({block:"nearest"});
   } catch (err) {
-    pending.classList.remove('dots');
-    pending.textContent = 'Error: ' + err.message;
+    pending.classList.remove("spin");
+    pending.innerHTML = `<span class="err">${esc(err.message)}</span>`;
   } finally {
-    send.disabled = false;
-    input.focus();
-    window.scrollTo(0, document.body.scrollHeight);
+    $("send").disabled = false; $("q").focus();
+  }
+}
+$("send").onclick = ask;
+$("q").addEventListener("keydown", (e) => { if (e.key === "Enter") ask(); });
+
+// ── retrieval inspector ────────────────────────────────────────────────
+$("r-go").onclick = async () => {
+  const out = $("r-out");
+  out.innerHTML = `<div class="card spin">Retrieving</div>`;
+  try {
+    const profile = readProfile("r-");
+    const t0 = performance.now();
+    const data = await api("/retrieve", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({question: $("r-query").value, profile, top_k: Number($("r-k").value)}),
+    });
+    const d = data.diagnostics || {};
+    const kept = d.candidates_after_prefilter, total = d.total_schemes;
+    const rows = data.results.map(r => `
+      <tr>
+        <td class="num">${r.rank}</td>
+        <td><a href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer">${esc(r.name)}</a>
+            <div style="color:var(--muted);font-size:12px">${esc(r.state || r.level || "")}${r.ministry ? " · " + esc(r.ministry) : ""}</div></td>
+        <td class="num">${r.score.toFixed(4)}</td>
+        <td class="num">${r.dense_rank === null ? "—" : r.dense_rank + 1}</td>
+        <td class="num">${r.lexical_rank === null ? "—" : r.lexical_rank + 1}</td>
+      </tr>`).join("");
+    out.innerHTML = `
+      <div class="card">
+        <div class="kpi">
+          <div><b>${kept?.toLocaleString() ?? "?"}</b><small>survived the pre-filter</small></div>
+          <div><b>${total?.toLocaleString() ?? "?"}</b><small>schemes searched</small></div>
+          <div><b>${total && kept ? (total/kept).toFixed(1)+"×" : "—"}</b><small>search space reduction</small></div>
+          <div><b>${Math.round(performance.now()-t0)} ms</b><small>round trip, no LLM</small></div>
+        </div>
+        <details style="margin-top:12px" open>
+          <summary>Why these ${kept?.toLocaleString() ?? ""} — the pre-filter clauses</summary>
+          <pre>${esc((d.prefilter || []).join("\n") || "no profile set: every scheme is a candidate")}</pre>
+        </details>
+      </div>
+      <div class="card">
+        <h2>Ranked results</h2>
+        <p class="hint">"dense" and "BM25" are each stage's own rank. A row scoring well with a dash
+          in one column was found by only one method — which is the case for hybrid search.</p>
+        <div class="scroll"><table>
+          <tr><th class="num">#</th><th>Scheme</th><th class="num">RRF</th><th class="num">dense</th><th class="num">BM25</th></tr>
+          ${rows || `<tr><td colspan="5">No results.</td></tr>`}
+        </table></div>
+      </div>`;
+  } catch (err) {
+    out.innerHTML = `<div class="card"><div class="err">${esc(err.message)}</div></div>`;
   }
 };
 
-fetch('/health').then(r => r.json()).then(h => {
-  document.getElementById('stats').innerHTML =
-    `${h.schemes_indexed.toLocaleString()} schemes · ${h.chunks_indexed.toLocaleString()} chunks<br>${h.llm_provider || 'no LLM'} · ${h.status}`;
-}).catch(() => { document.getElementById('stats').textContent = 'offline'; });
+// ── scheme browser ─────────────────────────────────────────────────────
+async function searchSchemes() {
+  const out = $("s-out");
+  out.dataset.loaded = "1";
+  out.innerHTML = `<div class="card spin">Searching</div>`;
+  $("s-detail").innerHTML = "";
+  try {
+    const params = new URLSearchParams({limit:"25"});
+    if ($("s-q").value.trim()) params.set("q", $("s-q").value.trim());
+    if ($("s-state").value) params.set("state", $("s-state").value);
+    const data = await api("/schemes?" + params);
+    out.innerHTML = `<div class="card">
+      <h2>${data.total.toLocaleString()} match${data.total === 1 ? "" : "es"}
+        <span class="pill">showing ${data.items.length}</span></h2>
+      <div class="scroll"><table>
+        <tr><th>Scheme</th><th>Level / state</th><th></th></tr>
+        ${data.items.map(i => `<tr>
+          <td>${esc(i.name)}<div style="color:var(--muted);font-size:12px">${esc((i.brief_description||"").slice(0,110))}</div></td>
+          <td>${esc(i.state || i.level || "")}</td>
+          <td><button class="ghost" data-slug="${esc(i.slug)}">inspect</button></td>
+        </tr>`).join("") || `<tr><td colspan="3">Nothing found.</td></tr>`}
+      </table></div></div>`;
+  } catch (err) {
+    out.innerHTML = `<div class="card"><div class="err">${esc(err.message)}</div></div>`;
+  }
+}
+$("s-go").onclick = searchSchemes;
+$("s-q").addEventListener("keydown", (e) => { if (e.key === "Enter") searchSchemes(); });
+$("s-out").addEventListener("click", async (e) => {
+  const btn = e.target.closest("button[data-slug]");
+  if (!btn) return;
+  const box = $("s-detail");
+  box.innerHTML = `<div class="card spin">Loading scheme</div>`;
+  try {
+    const d = await api("/schemes/" + encodeURIComponent(btn.dataset.slug));
+    const s = d.scheme, w = d.age_window || {};
+    const facets = Object.entries(d.recovered_facets || {})
+      .map(([k, vals]) => `<tr><td><code>${esc(k)}</code></td><td class="facets">${vals.map(v=>`<span>${esc(v)}</span>`).join("")}</td></tr>`)
+      .join("");
+    box.innerHTML = `<div class="card">
+      <h2>${esc(s.name)}</h2>
+      <p class="hint">${esc(s.state || s.level || "")}${s.ministry ? " · " + esc(s.ministry) : ""} ·
+        <a href="${esc(d.source_url)}" target="_blank" rel="noopener noreferrer">source</a></p>
+      <h2 style="margin-top:14px">Recovered eligibility facets</h2>
+      <p class="hint">Inverted out of the portal's own faceted search — no LLM extraction. This is
+        what the structured pre-filter gates on.</p>
+      <div class="scroll"><table>${facets || `<tr><td>none recovered</td></tr>`}
+        <tr><td><code>age window</code></td><td class="facets">
+          <span>observed ${w.age_min_observed ?? "—"}–${w.age_max_observed ?? "—"}</span>
+          <span>filter ${w.age_min ?? "none"}–${w.age_max ?? "none"}</span></td></tr>
+      </table></div>
+      <h2 style="margin-top:14px">Published eligibility text</h2>
+      <pre style="white-space:pre-wrap">${esc(s.eligibility_text || "(none published)")}</pre>
+      <h2 style="margin-top:14px">Benefits</h2>
+      <pre style="white-space:pre-wrap">${esc(s.benefits || "(none published)")}</pre>
+    </div>`;
+    box.scrollIntoView({behavior:"smooth", block:"start"});
+  } catch (err) {
+    box.innerHTML = `<div class="card"><div class="err">${esc(err.message)}</div></div>`;
+  }
+});
+
+// ── evals ──────────────────────────────────────────────────────────────
+let evalsLoaded = false;
+async function loadEvals() {
+  if (evalsLoaded) return;
+  const out = $("e-out");
+  try {
+    const d = await api("/eval/summary");
+    if (!d.available) {
+      out.innerHTML = `<h2>No eval run recorded</h2><p class="hint">Run <code>python -m eval.run_eval</code>.</p>`;
+      return;
+    }
+    const e = d.eligibility || {}, g = d.golden || {}, r = d.retrieval || {};
+    const pct = (x) => x === null || x === undefined ? "—" : (x*100).toFixed(1) + "%";
+    const abl = Object.entries(r).map(([name, v]) => `
+      <tr><td>${esc(name)}</td>
+          <td class="num">${pct(v["recall_at_" + d.k])}</td>
+          <td class="num">${v.mean_candidate_pool?.toLocaleString() ?? "—"}</td>
+          <td class="num">${v.mean_rank_when_found ?? "—"}</td></tr>`).join("");
+    out.innerHTML = `
+      <h2>Eligibility — ${e.scored ?? 0} labelled pairs, ${d.n_profiles ?? 0} profiles</h2>
+      <p class="hint">Model: <code>${esc(Object.keys(e.models || {})[0] || "?")}</code> ·
+        generated ${esc((d.generated_at || "").replace("T"," ").replace("+00:00"," UTC"))}</p>
+      <div class="kpi">
+        <div><b>${pct(e.false_eligible_rate)}</b><small>false-eligible rate — said yes when the answer is demonstrably no</small></div>
+        <div><b>${pct(e.accuracy_text_discoverable_negatives)}</b><small>correct rejections where the text states the restriction</small></div>
+        <div><b>${pct(e.accuracy)}</b><small>overall accuracy, both directions</small></div>
+        <div><b>${g.correct ?? "—"}/${g.cases ?? "—"}</b><small>hand-verified golden set</small></div>
+      </div>
+      <p class="hint" style="margin-top:12px">The false-eligible rate is the metric that matters:
+        under-promising costs one extra question, over-promising sends someone to a government
+        office with the wrong documents. The overall figure is dragged down by an
+        <em>upper-bound</em> over-caution measure — see <code>eval/report.md</code>.</p>
+      <h2 style="margin-top:18px">Retrieval ablation (recall@${d.k})</h2>
+      <div class="scroll"><table>
+        <tr><th>Configuration</th><th class="num">recall</th><th class="num">candidate pool</th><th class="num">mean rank</th></tr>
+        ${abl || `<tr><td colspan="4">not run</td></tr>`}
+      </table></div>`;
+    evalsLoaded = true;
+  } catch (err) {
+    out.innerHTML = `<div class="err">${esc(err.message)}</div>`;
+  }
+}
+
+// ── header stats ───────────────────────────────────────────────────────
+api("/health").then(h => {
+  $("stats").innerHTML =
+    `${h.schemes_indexed.toLocaleString()} schemes · ${h.chunks_indexed.toLocaleString()} chunks<br>` +
+    `${esc(h.llm_provider || "no LLM")} · ${esc(h.status)}`;
+}).catch(() => { $("stats").textContent = "offline"; });
 </script>
 </body>
 </html>

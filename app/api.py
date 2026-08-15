@@ -3,10 +3,12 @@
     POST /ask            one-shot question, optional structured profile
     POST /chat           multi-turn session; the agent may ask before answering
     POST /chat/reset     forget a session
+    POST /retrieve       retrieval only, no LLM - the evaluation view
+    GET  /eval/summary   the last recorded eval run
     GET  /schemes        browse / filter the catalogue
     GET  /schemes/{slug} one scheme, including its recovered facets
     GET  /health         index counts, last sync report, dependency checks
-    GET  /               the chat UI
+    GET  /               the console UI
 
 `/ask` and `/chat` run the same graph. The difference is only whether state is
 carried across turns, which keeps the eval harness (stateless, reproducible)
@@ -15,6 +17,7 @@ running the exact code path the UI uses.
 
 from __future__ import annotations
 
+import json
 import logging
 import threading
 import time
@@ -34,7 +37,9 @@ from app.models import (
     ChatRequest,
     ChatResponse,
     HealthResponse,
+    UserProfile,
 )
+from app.rag import retrieve as rag_retrieve
 from app.rag import store as vector_store
 
 log = logging.getLogger(__name__)
@@ -124,7 +129,9 @@ def chat(request: ChatRequest) -> ChatResponse:
     _require_llm()
     session_id = request.session_id or str(uuid.uuid4())
     try:
-        state = agent_graph.run_turn(request.message, session_id=session_id)
+        state = agent_graph.run_turn(
+            request.message, session_id=session_id, profile=request.profile
+        )
     except llm.NoProviderError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
@@ -143,6 +150,60 @@ def chat_reset(request: ChatRequest) -> dict:
         raise HTTPException(status_code=400, detail="session_id is required")
     agent_graph.reset_session(request.session_id)
     return {"status": "reset", "session_id": request.session_id}
+
+
+@app.post("/retrieve")
+def retrieve_only(request: AskRequest) -> dict:
+    """Retrieval with no LLM in the loop.
+
+    Exists for evaluation. `/ask` answers in seconds because a model has to
+    generate; this returns in milliseconds and shows the part that decides
+    *which* schemes were even considered - the pre-filter size, what each stage
+    ranked, and where the two rankings disagreed. When an answer looks wrong,
+    this is how you tell a retrieval failure from a reasoning failure.
+    """
+    profile = request.profile or UserProfile()
+    with db.session() as conn:
+        result = rag_retrieve.retrieve(
+            request.question, profile, top_k=request.top_k, conn=conn
+        )
+    return {
+        "diagnostics": result.as_diagnostics(),
+        "results": [
+            {
+                "rank": i + 1,
+                "slug": r.slug,
+                "name": r.name,
+                "score": r.score,
+                "dense_rank": r.dense_rank,
+                "lexical_rank": r.lexical_rank,
+                "level": r.scheme.level,
+                "state": r.scheme.state,
+                "ministry": r.scheme.ministry,
+                "brief": r.scheme.brief_description,
+                "eligibility_text": r.scheme.eligibility_text,
+                "source_url": r.source_url,
+            }
+            for i, r in enumerate(result.schemes)
+        ],
+    }
+
+
+@app.get("/eval/summary")
+def eval_summary() -> dict:
+    """The last recorded eval run, so the numbers in the UI are the real ones."""
+    path = Path(__file__).parent.parent / "eval" / "results.json"
+    if not path.exists():
+        return {"available": False, "hint": "run: python -m eval.run_eval"}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return {"available": False, "error": str(exc)}
+    data["available"] = True
+    golden = data.get("golden") or {}
+    golden.pop("details", None)
+    data["golden"] = golden
+    return data
 
 
 @app.get("/schemes")
