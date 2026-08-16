@@ -62,6 +62,23 @@ class ProfileExtraction(BaseModel):
 
 
 class SchemeVerdict(BaseModel):
+    """One scheme judged against one profile.
+
+    **Field order is load-bearing.** The local runtime constrains generation to
+    this schema, so the model emits properties in declaration order - which
+    means declaration order *is* reasoning order. `status` used to sit second,
+    and the model duly picked a verdict before it had articulated a single
+    criterion, then left the evidence lists empty to match. One reply literally
+    read "The profile meets all stated criteria: resident of Bihar, 65 years
+    old, Below Poverty Line" while carrying status `needs_more_info`.
+
+    So the evidence fields come first and `status` is emitted last: work out
+    what the text requires, check it against the profile, and only then commit
+    to a verdict. It is chain-of-thought expressed through the schema rather
+    than through the prompt, which is the one place a constrained decoder
+    cannot ignore it.
+    """
+
     slug: str
     status: Literal["eligible", "not_eligible", "needs_more_info"]
     confidence: float = Field(ge=0.0, le=1.0, default=0.5)

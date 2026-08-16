@@ -19,13 +19,14 @@ provider is rate-limiting us.
 from __future__ import annotations
 
 import logging
+from concurrent.futures import ThreadPoolExecutor
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from app import llm
 from app.agent import prompts
-from app.agent.state import AgentState, ProfileExtraction, VerdictBatch
-from app.config import MAX_ELIGIBILITY_CHECKS, RETRIEVE_TOP_K
+from app.agent.state import AgentState, ProfileExtraction, SchemeVerdict, VerdictBatch
+from app.config import ASSESS_WORKERS, MAX_ELIGIBILITY_CHECKS, RETRIEVE_TOP_K
 from app.models import Citation, EligibilityVerdict, UserProfile
 from app.rag.retrieve import retrieve
 
@@ -236,31 +237,86 @@ def retrieve_node(state: AgentState) -> dict:
     }
 
 
+def assess_one(
+    profile: UserProfile, card: dict, tier: str = "large"
+) -> tuple[SchemeVerdict | None, str]:
+    """Judge exactly ONE scheme against one profile.
+
+    One scheme per call is a measured decision, not an oversight. Batching six
+    schemes into a single request is the obvious way to save round-trips, and it
+    is what this did first - but accuracy collapses. Same prompt, same model,
+    same cases, varying only how many schemes share a call:
+
+        batch of 1 -> 36/36 over-age applicants correctly rejected (100%)
+        batch of 3 -> 21/36 (58%)
+        batch of 6 -> 23/36 (64%)
+
+    The model can do the task; it cannot do it six times inside one generation
+    without the later judgements degrading into hedges. Locally each call is
+    ~2s and they run concurrently, so the cost is a few seconds and the benefit
+    is the difference between a usable verdict and a coin flip.
+    """
+    block = prompts.format_scheme_for_eligibility(1, card)
+    user_block = (
+        f"CITIZEN PROFILE:\n{prompts.format_profile(profile)}\n\n"
+        f"SCHEME TO ASSESS:\n\n{block}\n\n"
+        "Return exactly one verdict, using the slug shown."
+    )
+    batch, model_used = llm.structured(
+        VerdictBatch,
+        [SystemMessage(content=prompts.ELIGIBILITY_SYSTEM), HumanMessage(content=user_block)],
+        tier=tier,
+    )
+    for verdict in batch.verdicts:
+        if verdict.slug == card["slug"]:
+            return verdict, model_used
+    # A verdict for a slug we did not ask about is not evidence about this one.
+    return (batch.verdicts[0] if len(batch.verdicts) == 1 else None), model_used
+
+
+def assess_many(
+    profile: UserProfile,
+    cards: list[dict],
+    workers: int = ASSESS_WORKERS,
+    tier: str = "large",
+) -> tuple[list[SchemeVerdict], list[str], int]:
+    """One call per scheme, run concurrently. Returns (verdicts, models, failures).
+
+    Shared by the agent and the eval harness on purpose - a harness that scores
+    a different code path than production measures the wrong thing.
+    """
+    verdicts: list[SchemeVerdict] = []
+    models: list[str] = []
+    failures = 0
+
+    def run(card: dict):
+        try:
+            return assess_one(profile, card, tier)
+        except Exception as exc:  # noqa: BLE001 - one scheme must not sink the turn
+            log.warning("eligibility failed for %s: %s", card.get("slug"), exc)
+            return None, "failed"
+
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+        for verdict, model_used in pool.map(run, cards):
+            models.append(model_used)
+            if verdict is None:
+                failures += 1
+            else:
+                verdicts.append(verdict)
+    return verdicts, models, failures
+
+
 def assess_eligibility(state: AgentState) -> dict:
-    """Judge the retrieved schemes against the profile, in one batched call."""
+    """Judge each retrieved scheme against the profile, one call per scheme."""
     shortlist = (state.get("shortlist") or [])[:MAX_ELIGIBILITY_CHECKS]
     if not shortlist:
         return {"verdicts": []}
 
     profile = profile_of(state)
+    raw_verdicts, models, failures = assess_many(profile, shortlist)
 
-    blocks = [
-        prompts.format_scheme_for_eligibility(i + 1, card)
-        for i, card in enumerate(shortlist)
-    ]
-    user_block = (
-        f"CITIZEN PROFILE:\n{prompts.format_profile(profile)}\n\n"
-        f"SCHEMES TO ASSESS ({len(blocks)}):\n\n" + "\n\n".join(blocks) +
-        f"\n\nReturn exactly {len(blocks)} verdicts, one per scheme, using the slug shown."
-    )
-
-    try:
-        batch, model_used = llm.structured(
-            VerdictBatch,
-            [SystemMessage(content=prompts.ELIGIBILITY_SYSTEM), HumanMessage(content=user_block)],
-            tier="large",
-        )
-    except Exception as exc:  # noqa: BLE001
+    if not raw_verdicts:
+        exc = f"all {failures} eligibility calls failed"
         log.warning("eligibility assessment failed: %s", exc)
         # Degrade to "we found these, we could not verify them" rather than
         # dropping the schemes entirely.
@@ -279,22 +335,52 @@ def assess_eligibility(state: AgentState) -> dict:
 
     by_slug = {c["slug"]: c for c in shortlist}
     verdicts: list[EligibilityVerdict] = []
-    for verdict in batch.verdicts:
+    for verdict in raw_verdicts:
         match = by_slug.get(verdict.slug)
         if match is None:
             # The model returned a slug we never showed it. Dropping it is the
             # whole point of grounding - we will not cite something unverified.
             log.warning("verdict for unknown slug %r discarded", verdict.slug)
             continue
+
+        status = verdict.status
+        confidence = verdict.confidence
+        cited_anything = bool(
+            verdict.met_criteria or verdict.unmet_criteria or verdict.missing_info
+        )
+        # An "eligible" that quotes no criterion is an assertion with nothing
+        # behind it, and it is the one direction where being wrong costs the
+        # user a wasted trip. Measured at roughly one verdict in five, so this
+        # is not a theoretical guard. Downgrade rather than drop: the scheme is
+        # probably still relevant, we just will not call it a yes on no evidence.
+        if not cited_anything:
+            # An "eligible" quoting no criterion is an assertion with nothing
+            # behind it, and it is the direction where being wrong costs the user
+            # a wasted trip. Downgrade rather than drop: the scheme is probably
+            # still relevant, we just will not call it a yes on no evidence.
+            #
+            # Deliberately one-sided. Applying the same rule to "not_eligible"
+            # was tried and abandoned: rejections frequently cite nothing while
+            # still being correct, so the guard converted good rejections into
+            # hedges and made the system worse.
+            log.info("verdict for %s cites no criteria (status=%s)", verdict.slug, status)
+            confidence = min(confidence, 0.3)
+            if status == "eligible":
+                status = "needs_more_info"
+
+        missing = verdict.missing_info
+        if status == "needs_more_info" and not missing:
+            missing = ["details the published criteria ask for but your profile does not cover"]
+
         verdicts.append(
             EligibilityVerdict(
                 slug=verdict.slug,
                 scheme_name=match["name"],
-                status=verdict.status,
-                confidence=verdict.confidence,
+                status=status,
+                confidence=confidence,
                 met_criteria=verdict.met_criteria,
                 unmet_criteria=verdict.unmet_criteria,
-                missing_info=verdict.missing_info,
+                missing_info=missing,
                 reason=verdict.reason,
                 source_url=match["source_url"],
                 benefits=match.get("benefits"),
@@ -304,9 +390,10 @@ def assess_eligibility(state: AgentState) -> dict:
     order = {"eligible": 0, "needs_more_info": 1, "not_eligible": 2}
     verdicts.sort(key=lambda v: (order.get(v.status, 3), -v.confidence))
 
+    used = sorted(set(models))
     return {
         "verdicts": [v.model_dump() for v in verdicts],
-        "models_used": state.get("models_used", []) + [f"eligibility:{model_used}"],
+        "models_used": state.get("models_used", []) + [f"eligibility:{','.join(used)}"],
     }
 
 

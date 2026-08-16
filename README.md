@@ -33,23 +33,73 @@ Measured on **100 synthetic profiles / 500 labelled (profile, scheme) pairs**, j
 own facet classification, which the model never sees — it reads only the published
 eligibility prose. 0 call failures.
 
-| Metric | Value |
-|---|---|
-| **False-eligible rate** — told someone yes when the answer is demonstrably no | **0.7%** (2 of 300) |
-| Correctly rejected, where the restriction is stated in the text | **91.2%** (228 cases) |
-| Correctly rejected, where the text never mentions the restriction | 87.5% (72 cases) |
-| Overall accuracy across both directions | 73.0% |
-| Hand-verified golden set | 10/14 |
+The interesting column is the one on the right, because these are before and after a round of
+eval-driven fixes described below.
 
-The false-eligible rate is the number that matters. Under-promising costs a user one extra
-question; over-promising sends them to a government office with the wrong documents. The
-73% overall figure is dragged down by an *upper-bound* over-caution measure — see
-[`eval/report.md`](eval/report.md) for why a "compatible" label does not mean a scheme is
-genuinely applicable, and why an unknown share of those are the model being right.
+| Metric | Before | After |
+|---|---|---|
+| **False-eligible rate** — said yes when the answer is demonstrably no | 0.7% | **0.7%** (2 of 300) |
+| Correctly rejected, restriction stated in the text | 91.2% | **96.1%** |
+| Correctly rejected, all hard negatives | 90.3% | **94.3%** |
+| Hand-verified golden set | 10/14 | **11/14** |
+| Overall accuracy, both directions | 73.0% | **62.6%** |
+
+**Overall accuracy went down, and that is the honest headline.** Every dimension that
+measures "can this system tell when someone genuinely does not qualify" improved:
+
+| Rejection basis | Before | After |
+|---|---|---|
+| Wrong state | 94.5% | **99.4%** |
+| Student-only schemes | 53.3% | **90.0%** |
+| Caste | 73.7% | **86.7%** |
+| Minority | 71.4% | **100%** |
+| Gender | 90.0% | **91.3%** |
+| **Age limits** | **not tested at all** | **88.4%** |
+
+What got worse is over-caution: the model now answers `not_eligible` for 85% of
+facet-compatible pairs, up from 53%. That figure is an upper bound rather than a measurement
+— a "compatible" label only means no recovered facet contradicts the profile, not that the
+scheme is genuinely applicable, and a randomly sampled compatible scheme is frequently one a
+careful examiner *should* reject. But the direction is real: the system trades usefulness for
+caution. It errs by saying "I need more information" about schemes a person will never get,
+rather than by promising them something they cannot have.
+
+### How those fixes were found
+
+Manual testing surfaced a 24-year-old being offered a scheme capped at 23. Two causes, and
+neither was the one I expected:
+
+1. **The eval was blind to it.** `HARD_FACETS` excluded age because it is grid-sampled and
+   therefore approximate — sensible for ground-truth purity, except it meant 73% of negatives
+   were wrong-state cases, the easy ones, and *zero* tested an age limit. A targeted probe put
+   the real number at 55%.
+2. **Batching was the dominant cause.** The eligibility node judged six schemes per call to
+   save round-trips. Same prompt, same model, same cases, varying only batch size:
+
+   | schemes per call | correctly rejected |
+   |---|---|
+   | 1 | **100%** |
+   | 3 | 58% |
+   | 6 | 64% |
+
+   The model can do the task. It cannot do it six times inside one generation without the
+   later judgements degrading into hedges. `app/agent/nodes.assess_one` now judges exactly one
+   scheme per request, concurrently.
+
+Prompt work, by contrast, saturated fast. Several variants all landed between 55% and 60%,
+and repeated runs of a *single unchanged* config varied by five points — wider than most of
+the differences being chased. That is written up in `app/agent/prompts.py` so the next person
+does not repeat it. The remaining errors are hedges, not false approvals; getting past them
+likely needs a deterministic numeric check (parse the stated range from the text, compare in
+code) rather than a better paragraph.
+
+Both probes are permanent: `python -m eval.probes age` and `python -m eval.probes batching`.
 
 ### Why the model tier is not an implementation detail
 
-The same prompt and the same 500 pairs, judged by the 7B and then by the 3B:
+The same prompt and the same 500 pairs, judged by the 7B and then by the 3B. *(Both measured
+on the pre-fix configuration, under identical conditions — the absolute numbers have since
+moved, the comparison between them has not.)*
 
 | | `qwen2.5:7b-instruct` | `qwen2.5:3b-instruct` |
 |---|---|---|
@@ -68,12 +118,12 @@ two directions separately.
 
 | Configuration | recall@10 | Mean candidate pool |
 |---|---|---|
-| Dense vectors only | 81.5% | 4,221 |
-| BM25 only | 94.5% | 4,221 |
-| Hybrid, no structured pre-filter | 90.5% | 4,221 |
-| **Full system** | **98.0%** | **315** |
+| Dense vectors only | 77.0% | 4,221 |
+| BM25 only | 92.0% | 4,221 |
+| Hybrid, no structured pre-filter | 85.5% | 4,221 |
+| **Full system** | **96.0%** | **315** |
 
-The pre-filter is the difference: +7.5 points over hybrid alone, while cutting the search
+The pre-filter is the difference: +10.5 points over hybrid alone, while cutting the search
 space **13×** before a single vector is compared. Caveats on how these queries are built are
 in the report — they favour BM25, and they do not test paraphrase robustness.
 
@@ -391,8 +441,8 @@ app/
   agent/               LangGraph state machine, nodes, prompts
   api.py               FastAPI
   ui/index.html        single-page chat, no build step
-eval/                  dataset construction, harness, golden set, report
-tests/                 180 offline tests
+eval/                  dataset construction, harness, golden set, targeted probes, report
+tests/                 188 offline tests
 docs/                  the API reverse-engineering notes this was built from
 ```
 
@@ -416,10 +466,14 @@ docs/                  the API reverse-engineering notes this was built from
   [`eval/report.md`](eval/report.md); fixing it means sampling eval positives that are
   topically plausible, not merely non-contradicted, and that is the next thing the harness
   needs.
-- **A 7B model is not a 70B.** The eligibility node makes the kind of mistakes a small model
-  makes: on the golden set it twice answered `needs_more_info` where the text stated an age
-  range plainly enough to say no. It errs toward caution, which is the right direction, but
-  the ceiling here is the model.
+- **A 7B model is not a 70B, and prompt work has saturated.** The residual errors are hedges:
+  `needs_more_info` where the text stated a limit plainly enough to say no. Several prompt
+  variants all landed within a 5-point band that is itself the run-to-run noise. The next real
+  gain is a deterministic numeric check — parse the stated range out of the text and compare
+  in code — or a stronger model, not more prompt engineering.
+- **Over-caution is the current failure mode.** 85% of facet-compatible pairs come back
+  `not_eligible`. Part of that is the metric (a compatible scheme is often genuinely
+  inapplicable), part is real. It errs safe, but it errs.
 
 ## Next
 

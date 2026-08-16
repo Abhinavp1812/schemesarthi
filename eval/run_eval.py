@@ -29,11 +29,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
 
-from langchain_core.messages import HumanMessage, SystemMessage
-
-from app import console, db, llm
-from app.agent import prompts
-from app.agent.state import VerdictBatch
+from app import console, db
+from app.agent import nodes
 from app.config import DATA_DIR
 from app.models import UserProfile
 from app.rag.retrieve import retrieve
@@ -55,20 +52,21 @@ ACCEPTED = {
 def assess_batch(
     profile_dict: dict, cards: list[dict], tier: str = "large"
 ) -> tuple[dict[str, str], str]:
-    """Run the production eligibility prompt over one profile and its schemes."""
+    """Judge one profile against its schemes, through the production code path.
+
+    Calls `nodes.assess_many` rather than reimplementing the prompt here. An
+    earlier version did duplicate it, and the copies silently diverged: the
+    harness batched every scheme into a single call while production had moved
+    to one call per scheme - so the eval was scoring something no user ever ran,
+    and reported a failure rate the real system did not have. Sharing the
+    function makes that class of mistake impossible.
+    """
     profile = UserProfile(**profile_dict)
-    blocks = [prompts.format_scheme_for_eligibility(i + 1, c) for i, c in enumerate(cards)]
-    user_block = (
-        f"CITIZEN PROFILE:\n{prompts.format_profile(profile)}\n\n"
-        f"SCHEMES TO ASSESS ({len(blocks)}):\n\n" + "\n\n".join(blocks) +
-        f"\n\nReturn exactly {len(blocks)} verdicts, one per scheme, using the slug shown."
-    )
-    batch, model_used = llm.structured(
-        VerdictBatch,
-        [SystemMessage(content=prompts.ELIGIBILITY_SYSTEM), HumanMessage(content=user_block)],
-        tier=tier,
-    )
-    return {v.slug: v.status for v in batch.verdicts}, model_used
+    verdicts, models, _failures = nodes.assess_many(profile, cards, workers=1, tier=tier)
+    if not verdicts:
+        raise RuntimeError("no verdict returned")
+    used = sorted({m for m in models if m != "failed"})
+    return {v.slug: v.status for v in verdicts}, (used[0] if used else "failed")
 
 
 def run_eligibility(eval_set: ds.EvalSet, workers: int = 4, tier: str = "large") -> dict:

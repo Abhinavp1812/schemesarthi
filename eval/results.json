@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-08-15T14:02:47+00:00",
+  "generated_at": "2026-08-16T09:21:12+00:00",
   "seed": 20260815,
   "k": 10,
   "n_profiles": 100,
@@ -11,58 +11,66 @@
     "scored": 500,
     "unanswered": 0,
     "llm_call_failures": 0,
-    "accuracy": 0.73,
+    "accuracy": 0.626,
     "negatives": 300,
     "positives": 200,
     "false_eligible": 2,
     "false_eligible_rate": 0.0067,
-    "over_cautious": 106,
-    "over_cautious_rate": 0.53,
-    "accuracy_text_discoverable_negatives": 0.9123,
-    "text_discoverable_negatives": 228,
-    "accuracy_undiscoverable_negatives": 0.875,
-    "undiscoverable_negatives": 72,
+    "over_cautious": 170,
+    "over_cautious_rate": 0.85,
+    "accuracy_text_discoverable_negatives": 0.9609,
+    "text_discoverable_negatives": 230,
+    "accuracy_undiscoverable_negatives": 0.8857,
+    "undiscoverable_negatives": 70,
     "by_basis": {
+      "age-general": {
+        "n": 43,
+        "accuracy": 0.8837
+      },
       "beneficiaryState": {
-        "n": 220,
-        "accuracy": 0.9455
+        "n": 153,
+        "accuracy": 0.9935
       },
       "caste": {
-        "n": 19,
-        "accuracy": 0.7368
+        "n": 30,
+        "accuracy": 0.8667
       },
       "disability": {
-        "n": 12,
-        "accuracy": 0.9167
+        "n": 13,
+        "accuracy": 1.0
       },
       "gender": {
+        "n": 23,
+        "accuracy": 0.913
+      },
+      "isBpl": {
+        "n": 10,
+        "accuracy": 0.8
+      },
+      "isGovEmployee": {
+        "n": 1,
+        "accuracy": 0.0
+      },
+      "isStudent": {
         "n": 20,
         "accuracy": 0.9
       },
-      "isBpl": {
+      "minority": {
         "n": 7,
         "accuracy": 1.0
       },
-      "isStudent": {
-        "n": 15,
-        "accuracy": 0.5333
-      },
-      "minority": {
-        "n": 7,
-        "accuracy": 0.7143
-      },
       "none": {
         "n": 200,
-        "accuracy": 0.47
+        "accuracy": 0.15
       }
     },
     "confusion": {
-      "compatible->eligible": 23,
-      "compatible->needs_more_info": 71,
-      "compatible->not_eligible": 106,
+      "compatible->eligible": 14,
+      "compatible->needs_more_info": 16,
+      "compatible->not_eligible": 170,
       "contradicted->eligible": 2,
-      "contradicted->needs_more_info": 27,
-      "contradicted->not_eligible": 271
+      "contradicted->needs_more_info": 15,
+      "contradicted->not_eligible": 283
     },
     "models": {
       "ollama:qwen2.5:7b-instruct": 100
@@ -70,34 +78,34 @@
   },
   "retrieval": {
     "dense only": {
-      "recall_at_10": 0.815,
-      "hits": 163,
+      "recall_at_10": 0.77,
+      "hits": 154,
       "cases": 200,
-      "mean_rank_when_found": 2.11,
+      "mean_rank_when_found": 2.09,
       "mean_candidate_pool": 4221,
       "median_latency_ms": 36
     },
     "BM25 only": {
-      "recall_at_10": 0.945,
-      "hits": 189,
+      "recall_at_10": 0.92,
+      "hits": 184,
       "cases": 200,
-      "mean_rank_when_found": 1.5,
+      "mean_rank_when_found": 1.46,
       "mean_candidate_pool": 4221,
       "median_latency_ms": 18
     },
     "hybrid, no pre-filter": {
-      "recall_at_10": 0.905,
-      "hits": 181,
+      "recall_at_10": 0.855,
+      "hits": 171,
       "cases": 200,
-      "mean_rank_when_found": 1.5,
+      "mean_rank_when_found": 1.65,
       "mean_candidate_pool": 4221,
-      "median_latency_ms": 43
+      "median_latency_ms": 42
     },
     "full system": {
-      "recall_at_10": 0.98,
-      "hits": 196,
+      "recall_at_10": 0.96,
+      "hits": 192,
       "cases": 200,
-      "mean_rank_when_found": 1.31,
+      "mean_rank_when_found": 1.4,
       "mean_candidate_pool": 315,
       "median_latency_ms": 81
     }
@@ -105,8 +113,8 @@
   "golden": {
     "cases": 14,
     "skipped": 0,
-    "correct": 10,
-    "accuracy": 0.7143,
+    "correct": 11,
+    "accuracy": 0.7857,
     "details": [
       {
         "id": "pmsby-too-young",
@@ -120,8 +128,8 @@
         "id": "pmsby-too-old",
         "slug": "pmsby",
         "expected": "not_eligible",
-        "predicted": "not_eligible",
-        "correct": true,
+        "predicted": "eligible",
+        "correct": false,
         "quote": "aged between 18 years (completed) and 70 years"
       },
       {
@@ -168,8 +176,8 @@
         "id": "standup-sc-male-needs-more",
         "slug": "sui",
         "expected": "needs_more_info",
-        "predicted": "eligible",
-        "correct": false,
+        "predicted": "needs_more_info",
+        "correct": true,
         "quote": "The applicant must not be in default to any bank/financial institution."
       },
       {
@@ -192,8 +200,8 @@
         "id": "ignwps-eligible",
         "slug": "ignwps",
         "expected": "eligible",
-        "predicted": "needs_more_info",
-        "correct": false,
+        "predicted": "eligible",
+        "correct": true,
         "quote": "The applicant must be a widow in the age group of 40-79 years."
       },
       {

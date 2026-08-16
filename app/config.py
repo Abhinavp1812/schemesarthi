@@ -84,6 +84,9 @@ RETRIEVE_CANDIDATE_POOL = int(os.getenv("RETRIEVE_CANDIDATE_POOL", "60"))
 # conversation keeps moving instead of stalling on 429s. Raise it if you have
 # paid quota - the retrieval stage already returns RETRIEVE_TOP_K.
 MAX_ELIGIBILITY_CHECKS = int(os.getenv("MAX_ELIGIBILITY_CHECKS", "6"))
+# Each scheme is judged in its own call (see nodes.assess_one for the numbers
+# that forced that), so these run concurrently to keep a turn responsive.
+ASSESS_WORKERS = int(os.getenv("ASSESS_WORKERS", "3"))
 ELIGIBILITY_TEXT_CHARS = int(os.getenv("ELIGIBILITY_TEXT_CHARS", "1200"))
 
 # --- myScheme source -------------------------------------------------------

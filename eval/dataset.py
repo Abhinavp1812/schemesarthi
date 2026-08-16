@@ -221,6 +221,26 @@ def query_for_target(scheme_row) -> str:
     return " ".join(terms[:10])
 
 
+def _age_discoverable(text: str, age_min: int | None, age_max: int | None) -> bool:
+    """Does the eligibility text actually state an age limit near the recovered one?
+
+    Same fairness rule as the other facets: a scheme can be age-restricted in the
+    portal's tagging while its prose never mentions age, and the model cannot be
+    marked wrong for failing to infer what it was never shown. The recovered
+    bounds are widened by one grid step, so anything the text states falls inside
+    a small window around them.
+    """
+    numbers = [int(n) for n in re.findall(r"\b(\d{1,3})\b", text)]
+    if not numbers:
+        return False
+    for bound in (age_min, age_max):
+        if bound is None:
+            continue
+        if any(abs(n - bound) <= 5 for n in numbers if n <= 120):
+            return True
+    return False
+
+
 def _text_mentions(text: str, needles: list[str]) -> bool:
     low = text.lower()
     return any(n.lower() in low for n in needles)
@@ -296,12 +316,25 @@ def label_pair(
                     f"soft facet {identifier} excludes this person", False)
 
     age_min, age_max = age_window
-    if profile.age is not None:
-        if (age_min is not None and profile.age < age_min) or (
-            age_max is not None and profile.age > age_max
-        ):
-            return ("indeterminate", "age-general",
-                    f"age {profile.age} outside the recovered window", False)
+    if profile.age is not None and (age_min is not None or age_max is not None):
+        below = age_min is not None and profile.age < age_min
+        above = age_max is not None and profile.age > age_max
+        if below or above:
+            # A genuine negative, and one the earlier version of this harness
+            # threw away. Age was excluded from ground truth because it is
+            # sampled on a grid and therefore approximate - but `age_min`/
+            # `age_max` are the *widened* bounds, so falling outside them means
+            # falling outside the true range too, whatever it is. Dropping these
+            # left the eval blind to a whole failure class: manual testing found
+            # over-age applicants being waved through at a 45% rate while the
+            # headline accuracy looked healthy.
+            bound = f"under {age_min}" if below else f"over {age_max}"
+            return (
+                "contradicted",
+                "age-general",
+                f"age {profile.age} is {bound}; scheme window {age_min}-{age_max}",
+                _age_discoverable(text, age_min, age_max),
+            )
 
     return ("compatible", "none", "no recovered facet contradicts the profile", True)
 
@@ -383,9 +416,17 @@ def build(
                 elif label == "compatible" and len(positives) < positives_per_profile:
                     positives.append(case)
 
+            # Draw round-robin, rarest basis first. Without the ordering the set
+            # is ~70% wrong-state cases simply because almost every scheme is
+            # restricted to some other state - and those are the easy ones. The
+            # per-basis accuracy table is the diagnostic that matters, so the
+            # thin dimensions (age, caste, minority) need enough cases to say
+            # anything, even though that makes the overall mix unrepresentative
+            # of what a real user hits.
             negatives: list[EvalCase] = []
             buckets = [list(v) for v in by_basis.values()]
-            rng.shuffle(buckets)
+            rng.shuffle(buckets)                       # break ties unpredictably
+            buckets.sort(key=len)                      # then rarest first
             while buckets and len(negatives) < negatives_per_profile:
                 for bucket in list(buckets):
                     if len(negatives) >= negatives_per_profile:
