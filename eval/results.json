@@ -1,232 +1,4976 @@
 {
-  "generated_at": "2026-08-16T09:21:12+00:00",
-  "seed": 20260815,
-  "k": 10,
-  "n_profiles": 100,
-  "schemes_in_db": 4221,
-  "facet_rows": 59647,
-  "tier": "large",
-  "eligibility": {
-    "cases": 500,
-    "scored": 500,
-    "unanswered": 0,
-    "llm_call_failures": 0,
-    "accuracy": 0.626,
-    "negatives": 300,
-    "positives": 200,
-    "false_eligible": 2,
-    "false_eligible_rate": 0.0067,
-    "over_cautious": 170,
-    "over_cautious_rate": 0.85,
-    "accuracy_text_discoverable_negatives": 0.9609,
-    "text_discoverable_negatives": 230,
-    "accuracy_undiscoverable_negatives": 0.8857,
-    "undiscoverable_negatives": 70,
-    "by_basis": {
-      "age-general": {
-        "n": 43,
-        "accuracy": 0.8837
+  "retrieval": {
+    "recall_at_10": {
+      "dense only": 84.0,
+      "BM25 only": 82.0,
+      "hybrid, no pre-filter": 88.0,
+      "full system": 98.0
+    },
+    "mean_pool": 718,
+    "cases": [
+      {
+        "slug": "mbhuy",
+        "name": "Mukhyamantri Bal Hridaya Upchar Yojana",
+        "query": "apply for government financial aid for child heart surgery hospital payment",
+        "profile": {
+          "state": "Madhya Pradesh",
+          "gender": "Male",
+          "age": 17
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": false
+        }
       },
-      "beneficiaryState": {
-        "n": 153,
-        "accuracy": 0.9935
+      {
+        "slug": "frs",
+        "name": "Fee Reimbursement Scheme",
+        "query": "backward class student reimbursement for college fees and scholarships",
+        "profile": {
+          "state": "Uttar Pradesh",
+          "gender": "Male",
+          "age": 44,
+          "caste": "Other Backward Class (OBC)"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": false,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "pmms",
+        "name": "Post Matric Merit Scholarship",
+        "query": "financial help for college students with 60% board exam marks",
+        "profile": {
+          "state": "Mizoram",
+          "gender": "Female",
+          "age": 34,
+          "is_student": true
+        },
+        "found": {
+          "dense only": false,
+          "BM25 only": false,
+          "hybrid, no pre-filter": false,
+          "full system": true
+        }
+      },
+      {
+        "slug": "agfst",
+        "name": "Assistance to General Farmers for Sinking Tubewell",
+        "query": "general farmers seeking 65% subsidy for private tubewell construction",
+        "profile": {
+          "state": "Puducherry",
+          "gender": "Male",
+          "age": 43,
+          "caste": "General",
+          "occupation": "Farmer",
+          "employment_status": "Employed"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "bps",
+        "name": "Biponi Scheme",
+        "query": "financial assistance for small business to attend trade fairs and exhibitions",
+        "profile": {
+          "state": "Assam",
+          "gender": "Female",
+          "age": 43
+        },
+        "found": {
+          "dense only": false,
+          "BM25 only": false,
+          "hybrid, no pre-filter": false,
+          "full system": true
+        }
+      },
+      {
+        "slug": "ttscandbc",
+        "name": "Tailoring Training To Scheduled Caste & Backward Classes Widows/Destitute Women/Girls",
+        "query": "training and stipend for widows from disadvantaged castes sewing machine",
+        "profile": {
+          "state": "Haryana",
+          "gender": "Female",
+          "age": 44,
+          "caste": "Scheduled Caste (SC)"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "cascspeinnc",
+        "name": "Coaching Assistance to Scheduled Castes Students for Preparation of Examination Like IIM, NIFT, NLU, CEPT",
+        "query": "financial help for low-income SC student coaching exam preparation",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Male",
+          "age": 27,
+          "caste": "Scheduled Caste (SC)"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": false,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "oapspbocwwb",
+        "name": "Old Age Pension Scheme (P.B.O.C.W.W.B)",
+        "query": "registered construction worker over 60 seeking monthly pension assistance",
+        "profile": {
+          "state": "Punjab",
+          "gender": "Female",
+          "age": 64,
+          "occupation": "Construction Worker",
+          "employment_status": "Employed"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "asyasm",
+        "name": "Ayurswasthya Yojana: AYUSH for Sports Medicine",
+        "query": "financial grant for sports injury AYUSH project funding application",
+        "profile": {
+          "state": "Maharashtra",
+          "gender": "Female",
+          "age": 40
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "spfhavip",
+        "name": "Smart Phone for Hearing and Visually Impaired Persons",
+        "query": "free smartphone for visually or hearing impaired unemployed student",
+        "profile": {
+          "state": "Tamil Nadu",
+          "gender": "Female",
+          "age": 30,
+          "is_disabled": true,
+          "disability_percentage": 60
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "hefas-pbaocwwb",
+        "name": "Higher Educational Finance Assistance Scheme (PBAOCWWB)",
+        "query": "financial help for construction worker children college fees application",
+        "profile": {
+          "state": "Puducherry",
+          "gender": "Female",
+          "age": 43,
+          "is_student": true
+        },
+        "found": {
+          "dense only": false,
+          "BM25 only": false,
+          "hybrid, no pre-filter": false,
+          "full system": true
+        }
+      },
+      {
+        "slug": "ai",
+        "name": "Artificial Intelligence",
+        "query": "free AI coding camps for high school students classes 9-12 nearby",
+        "profile": {
+          "state": "Uttarakhand",
+          "gender": "Female",
+          "age": 17,
+          "marital_status": "Never Married",
+          "employment_status": "Unemployed",
+          "is_student": true
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "cmnsy",
+        "name": "Chief Minister Nari Shakti Yojana",
+        "query": "apply for state government women empowerment financial assistance and training",
+        "profile": {
+          "state": "Bihar",
+          "gender": "Female",
+          "age": 44
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "rsdss",
+        "name": "Registration & Stamp Duty Subsidy Scheme",
+        "query": "IT company reimbursement for stamp duty registration subsidy for new/existing unit",
+        "profile": {
+          "state": "Goa",
+          "gender": "Male",
+          "age": 43
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "pliit20",
+        "name": "Production Linked Incentive Scheme (PLI) for IT Hardware Scheme 2.O",
+        "query": "how to get government incentive for making laptops and tablets locally",
+        "profile": {
+          "state": "Odisha",
+          "gender": "Female",
+          "age": 44
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "bsaavy",
+        "name": "Bihar State Alpsankhyak Awasiya Vidyalaya Yojana",
+        "query": "free residential schooling and boarding for minority high school students",
+        "profile": {
+          "state": "Bihar",
+          "gender": "Male",
+          "age": 13,
+          "is_student": true,
+          "is_minority": true
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "issmp",
+        "name": "Integrated Scholarship Scheme",
+        "query": "need scholarship for postgraduate or PhD with low income and sports student assistance",
+        "profile": {
+          "state": "Madhya Pradesh",
+          "gender": "Female",
+          "age": 37,
+          "is_student": true
+        },
+        "found": {
+          "dense only": false,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "cmhisn",
+        "name": "Chief Minister’s Health Insurance Scheme - Nagaland",
+        "query": "how to apply for government cashless health insurance for employees and pensioners",
+        "profile": {
+          "state": "Nagaland",
+          "gender": "Male",
+          "age": 35
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "tshsdfl",
+        "name": "Trainning Scheme for Horticulture Skill Development to Landless farm labour at Centre of Excelence of Department",
+        "query": "horticulture training and stipend for landless farm labourers",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Male",
+          "age": 40,
+          "occupation": "Farmer",
+          "employment_status": "Employed"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "pskppnl",
+        "name": "Provision of Sports Kits to Players Participating at the National Level",
+        "query": "how to get government sports kit for national level athletes",
+        "profile": {
+          "state": "Uttarakhand",
+          "gender": "Male",
+          "age": 31,
+          "occupation": "Sportsperson"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "bplsws",
+        "name": "BPL (Below Poverty Line) Student Welfare Scholarship - Technical Education",
+        "query": "financial help for low income engineering and diploma students scholarship",
+        "profile": {
+          "state": "Chhattisgarh",
+          "gender": "Male",
+          "age": 58
+        },
+        "found": {
+          "dense only": false,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "vs-eacdp",
+        "name": "Vidyakiranam Scheme-Educational Assistance To Children Of Disabled Parents",
+        "query": "financial aid for children of disabled parents school college fees",
+        "profile": {
+          "state": "Kerala",
+          "gender": "Female",
+          "age": 29,
+          "occupation": "Student",
+          "is_student": true,
+          "is_bpl": true
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": false,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "dccbfwe",
+        "name": "District Central Cooperative Banks and through its Branches: For Women Entrepreneurs",
+        "query": "loan up to 500000 for women entrepreneurs through local cooperative bank branches",
+        "profile": {
+          "state": "Tamil Nadu",
+          "gender": "Female",
+          "age": 44,
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "iftdcmtst",
+        "name": "Incentive For The Devadasi Children’s Marriage to Schedule Tribe",
+        "query": "financial incentive for marriage of tribal children from Devadasi families",
+        "profile": {
+          "state": "Karnataka",
+          "gender": "Female",
+          "age": 43,
+          "caste": "Scheduled Tribe (ST)",
+          "marital_status": "Married"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "bmsmeprs",
+        "name": "Banglashree for Micro, Small and Medium Enterprises: Subsidy for Patent Registration (PRS)",
+        "query": "small business seeking government reimbursement for patent registration costs",
+        "profile": {
+          "state": "West Bengal",
+          "gender": "Male",
+          "age": 43,
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "wos-a",
+        "name": "Women Scientist Scheme-A",
+        "query": "female scientist research grant for career break reentry funding",
+        "profile": {
+          "state": "Kerala",
+          "gender": "Female",
+          "age": 41
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "posa",
+        "name": "Post Office Savings Account(SB)",
+        "query": "how to open small government savings account with low minimum balance and steady interest",
+        "profile": {
+          "state": "Odisha",
+          "gender": "Female",
+          "age": 58
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "ascfpbguj",
+        "name": "Assistance to Scheduled Castes for Fisheries: Fish Collection Cum Patrolling Boat Gujarat",
+        "query": "I am a Scheduled Caste fisher looking for government help to buy a fish boat or vehicle",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Female",
+          "age": 44,
+          "caste": "Scheduled Caste (SC)"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "iwp-urban",
+        "name": "INDIRAMMA Widow Pension (Urban)",
+        "query": "widow from poor household urban needs monthly pension not in other schemes",
+        "profile": {
+          "state": "Andhra Pradesh",
+          "gender": "Female",
+          "age": 43,
+          "marital_status": "Widowed",
+          "residence": "Urban",
+          "is_bpl": true
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "atmfcvc",
+        "name": "Assistance in Trellise Mandap for Cultivation of Vegetable Crops",
+        "query": "want financial help to build trellis structure for vegetable farming",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Male",
+          "age": 40,
+          "occupation": "Farmer",
+          "employment_status": "Employed"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "uatdap",
+        "name": "Unemployment Allowance to Differently Abled Persons",
+        "query": "monthly unemployment financial help for disabled person with degree",
+        "profile": {
+          "state": "Tamil Nadu",
+          "gender": "Male",
+          "age": 38,
+          "is_disabled": true,
+          "disability_percentage": 60
+        },
+        "found": {
+          "dense only": false,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "bauuyseat",
+        "name": "Dr.Babasaheb Ambedkar Udyog Uday Yojana: Assistance to Special Entrepreneurship Degree Approach Training with 360 Promoters/ with Mentoring Support and Sustenance Allowance for Entrepreneurs",
+        "query": "I am SC/ST entrepreneur seeking free entrepreneurship training and mentorship support",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Female",
+          "age": 44,
+          "caste": "Scheduled Tribe (ST)",
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "mhh",
+        "name": "Maintenance of Horti Hubs",
+        "query": "training and help to renovate community flower production hub",
+        "profile": {
+          "state": "Meghalaya",
+          "gender": "Female",
+          "age": 43,
+          "occupation": "Farmer",
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "pocsm",
+        "name": "Production of Certified Seeds of Maize",
+        "query": "how to get subsidy for producing certified maize seeds",
+        "profile": {
+          "state": "Tamil Nadu",
+          "gender": "Male",
+          "age": 43,
+          "occupation": "Farmer",
+          "employment_status": "Employed"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "emadu",
+        "name": "Establishment of 50 Milch Animals Dairy Unit",
+        "query": "apply for government financial aid to start 50-cow dairy farm with subsidies",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Female",
+          "age": 40,
+          "occupation": "Farmer",
+          "employment_status": "Employed"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "tsnucy",
+        "name": "Thakur Sen Negi Utkrisht Chatravriti Yojana",
+        "query": "scholarship for top tribal students after 10th needing annual support",
+        "profile": {
+          "state": "Himachal Pradesh",
+          "gender": "Female",
+          "age": 44,
+          "caste": "Scheduled Tribe (ST)"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "dpcw",
+        "name": "Disability Pension for the Construction Workers",
+        "query": "monthly disability pension for permanently disabled construction worker due to accident",
+        "profile": {
+          "state": "Delhi",
+          "gender": "Female",
+          "age": 40,
+          "is_disabled": true,
+          "disability_percentage": 60
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "wmcl",
+        "name": "Welfare Measures for Children of Labourers",
+        "query": "financial help for child of labourer for college after 10th scholarship",
+        "profile": {
+          "state": "Kerala",
+          "gender": "Female",
+          "age": 40,
+          "caste": "Scheduled Caste (SC)",
+          "is_student": true
+        },
+        "found": {
+          "dense only": false,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "mfs-nmdfc",
+        "name": "Micro Finance Scheme of NMDFC",
+        "query": "low interest small loan for minority women self help group member",
+        "profile": {
+          "state": "Rajasthan",
+          "gender": "Female",
+          "age": 43,
+          "is_minority": true
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "ukoy",
+        "name": "Uttarakhand Oon Yojana",
+        "query": "need help getting wool spinning wheel training and support for weavers",
+        "profile": {
+          "state": "Uttarakhand",
+          "gender": "Male",
+          "age": 43,
+          "occupation": "Artisans, Spinners & Weavers"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "feotteuyobcamc",
+        "name": "Free Employment Oriented Training to Educated Unemployed Youth of Backward Class and Minority Class",
+        "query": "free coaching and stipend for economically disadvantaged educated youth competitive exams",
+        "profile": {
+          "state": "Madhya Pradesh",
+          "gender": "Female",
+          "age": 58,
+          "caste": "Other Backward Class (OBC)"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "cgss",
+        "name": "Credit Guarantee Scheme for Startups",
+        "query": "Need collateral-free loan guarantee for DPIIT-recognised startup to get venture debt",
+        "profile": {
+          "state": "Haryana",
+          "gender": "Male",
+          "age": 58
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "wsosdp",
+        "name": "Welfare Services for Other Socially Disabled Persons (Senior Citizens & Destitute)",
+        "query": "help for elderly destitute person needing shelter medical and daycare services",
+        "profile": {
+          "state": "Mizoram",
+          "gender": "Female",
+          "age": 65,
+          "is_bpl": true
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "gsvsps",
+        "name": "Ganesh Shankar Vidyaarthi Shramik Puraskar Rashi Yojana",
+        "query": "financial scholarship for children of workers based on exam percentage",
+        "profile": {
+          "state": "Uttar Pradesh",
+          "gender": "Male",
+          "age": 40
+        },
+        "found": {
+          "dense only": false,
+          "BM25 only": true,
+          "hybrid, no pre-filter": false,
+          "full system": true
+        }
+      },
+      {
+        "slug": "pm-svanidhi",
+        "name": "PM Street Vendor’s AtmaNirbhar Nidhi (PM SVANidhi)",
+        "query": "need small collateral-free loan for my street vending business help apply",
+        "profile": {
+          "state": "Uttar Pradesh",
+          "gender": "Male",
+          "age": 43,
+          "occupation": "Unorganized Worker",
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "caicoloabfabfa",
+        "name": "Compensation Amount Towards Cattle Injury Caused by Forest Animals",
+        "query": "how to get compensation for cattle injured or killed by wild animals",
+        "profile": {
+          "state": "Madhya Pradesh",
+          "gender": "Female",
+          "age": 37
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "taspa",
+        "name": "Tool Assistance Scheme for Pottery Artisans",
+        "query": "apply for subsidized electric tools for pottery artisan 25% contribution",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Female",
+          "age": 40,
+          "occupation": "Artisans, Spinners & Weavers",
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "bnpfrs",
+        "name": "Bank Loan Processing Fee Reimbursement Scheme",
+        "query": "need help getting bank loan processing fee refunded for small business",
+        "profile": {
+          "state": "Bihar",
+          "gender": "Female",
+          "age": 44,
+          "caste": "Scheduled Caste (SC)",
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "vi",
+        "name": "Vermicompost Ikai",
+        "query": "farmers need subsidy for building vermicompost unit and vermibed details",
+        "profile": {
+          "state": "Rajasthan",
+          "gender": "Female",
+          "age": 43
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "btlpdfp",
+        "name": "Back-To-Lab Post-Doctoral Fellowship Programme",
+        "query": "woman scientist returning after career break seeking postdoctoral fellowship funding",
+        "profile": {
+          "state": "Kerala",
+          "gender": "Female",
+          "age": 30
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "gcrsureda",
+        "name": "Grid Connected Rooftop Scheme (Phase-II) - Uttarakhand Renewable Energy Development Agency",
+        "query": "how to get rooftop solar subsidy for home solar and feed-in net metering",
+        "profile": {
+          "state": "Uttarakhand",
+          "gender": "Female",
+          "age": 43
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "mskscy",
+        "name": "Shaikshanik Chatravriti Yojana",
+        "query": "student financial help scholarship for school and college students needing fee support",
+        "profile": {
+          "state": "Madhya Pradesh",
+          "gender": "Female",
+          "age": 35
+        },
+        "found": {
+          "dense only": false,
+          "BM25 only": false,
+          "hybrid, no pre-filter": false,
+          "full system": false
+        }
+      },
+      {
+        "slug": "sgpd",
+        "name": "Surgical Grant For The Prevention Of Disability",
+        "query": "financial aid for surgery for disabled person up to 6 lakh",
+        "profile": {
+          "state": "Uttar Pradesh",
+          "gender": "Male",
+          "age": 35
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "rad",
+        "name": "Rainfed Area Development",
+        "query": "help for farmers in rainfed areas improve productivity manage drought and conserve soil",
+        "profile": {
+          "state": "Uttar Pradesh",
+          "gender": "Male",
+          "age": 43
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "mupssee",
+        "name": "Motivation of Unemployed Persons to Start Self-employed Enterprises",
+        "query": "young unemployed seeking small business loan and subsidy for startup",
+        "profile": {
+          "state": "Puducherry",
+          "gender": "Male",
+          "age": 43
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": false,
+          "hybrid, no pre-filter": false,
+          "full system": true
+        }
+      },
+      {
+        "slug": "sfailfcs",
+        "name": "Scheme for Financial Assistance to Integrated Logistics Facilities: Capital Subsidy",
+        "query": "private developer grant for building logistics park capital subsidy",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Female",
+          "age": 40
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "sanfsosms",
+        "name": "Sathiyavanimuthu Ammaiyar Ninaivu Free Supply of Sewing Machine Scheme",
+        "query": "free sewing machine for widows and destitute women application help",
+        "profile": {
+          "state": "Tamil Nadu",
+          "gender": "Female",
+          "age": 31
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "nsakppy",
+        "name": "Nirman Shramik Antrashtriya Khel Pratiyogiyo Hetu Protsahan Yojana",
+        "query": "construction worker seeking cash incentive for competing in international sports",
+        "profile": {
+          "state": "Rajasthan",
+          "gender": "Female",
+          "age": 32,
+          "occupation": "Unorganized Worker"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "mbfwb",
+        "name": "Maternity Benefit for Women Beneficiaries",
+        "query": "financial help for pregnant construction worker wife registered beneficiary",
+        "profile": {
+          "state": "Nagaland",
+          "gender": "Female",
+          "age": 40,
+          "occupation": "Construction Worker"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "ipsaeusd",
+        "name": "Investment Promotion Scheme (IPS) for MSME Sector: Assistance For Entrepreneurship Under Skill Development",
+        "query": "seek funding for entrepreneurship training course fees for new micro business",
+        "profile": {
+          "state": "Dadra & Nagar Haveli and Daman & Diu",
+          "gender": "Male",
+          "age": 43,
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "fdbcsc",
+        "name": "Free Distribution of Blankets and Chappals to Senior Citizen",
+        "query": "elderly poor needing free blanket and slippers assistance",
+        "profile": {
+          "state": "Puducherry",
+          "gender": "Male",
+          "age": 64
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "iss-goa",
+        "name": "Interest Subsidy Scheme for Smaller Business Units",
+        "query": "small business interest subsidy on working capital loan apply online requirements",
+        "profile": {
+          "state": "Goa",
+          "gender": "Female",
+          "age": 43
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": false,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "ccsnfpfscsmap",
+        "name": "Central Sector Scheme of National Fellowship for Providing Fellowship to Scheduled Caste Students to Pursue M.Phil. & PhD",
+        "query": "fellowship for scheduled caste students to pursue PhD and MPhil",
+        "profile": {
+          "state": "Maharashtra",
+          "gender": "Male",
+          "age": 42,
+          "caste": "Scheduled Caste (SC)"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "wbtwssah",
+        "name": "West Bengal Transport Workers’ Social Security Scheme: Assistance on Hospitalization",
+        "query": "help for transport worker hospitalized after accident needing financial aid",
+        "profile": {
+          "state": "West Bengal",
+          "gender": "Male",
+          "age": 41,
+          "occupation": "Unorganized Worker",
+          "employment_status": "Employed"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "mbsukbocwwb",
+        "name": "Maternity Financial Assistance (UKBOCWWB)",
+        "query": "financial help for female construction worker during maternity",
+        "profile": {
+          "state": "Uttarakhand",
+          "gender": "Female",
+          "age": 44,
+          "occupation": "Unorganized Worker",
+          "marital_status": "Married",
+          "employment_status": "Employed"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": false,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "sse25krbust",
+        "name": "Subsidy Scheme On Establishment Of - 25 Kadaknath/R.I.R. Birds Unit To Scheduled Tribes",
+        "query": "financial help to set up 25 poultry birds unit for tribal family",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Female",
+          "age": 44,
+          "caste": "Scheduled Tribe (ST)",
+          "residence": "Rural"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "spis",
+        "name": "Sero Positive Illness Scheme",
+        "query": "financial educational scholarships for orphaned destitute children with HIV seeking school college support",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Female",
+          "age": 20
+        },
+        "found": {
+          "dense only": false,
+          "BM25 only": false,
+          "hybrid, no pre-filter": false,
+          "full system": true
+        }
+      },
+      {
+        "slug": "ngausy",
+        "name": "Nai Hetu Avashyak Upkaran Sahayata Yojana",
+        "query": "how can informal barbers get free barber kit registration help",
+        "profile": {
+          "state": "Chhattisgarh",
+          "gender": "Male",
+          "age": 40,
+          "occupation": "Unorganized Worker",
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "sstsc",
+        "name": "Sanctioning Spectacles to Senior Citizens",
+        "query": "free or subsidized eyeglasses for low-income elderly citizens",
+        "profile": {
+          "state": "Andhra Pradesh",
+          "gender": "Male",
+          "age": 64
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": false,
+          "hybrid, no pre-filter": false,
+          "full system": true
+        }
+      },
+      {
+        "slug": "mvy",
+        "name": "Mahtari Vandan Yojana",
+        "query": "married woman monthly cash assistance for health nutrition and empowerment",
+        "profile": {
+          "state": "Chhattisgarh",
+          "gender": "Female",
+          "age": 44,
+          "marital_status": "Divorced"
+        },
+        "found": {
+          "dense only": false,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "bawesmw-sw",
+        "name": "Book Allowance to the Wards of Ex-Servicemen/Widows (Sainik Welfare)",
+        "query": "financial help buying textbooks for child of retired serviceman or widow studying",
+        "profile": {
+          "state": "Puducherry",
+          "gender": "Female",
+          "age": 35
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": false,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "dmadls",
+        "name": "Disable Marriage Scheme (Divyang Lagna Sahay)",
+        "query": "financial help for person with disability getting married to disabled or non-disabled",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Male",
+          "age": 44,
+          "marital_status": "Never Married",
+          "is_disabled": true,
+          "disability_percentage": 60
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "sistpomms",
+        "name": "Special Incentive to ST (P)/OBC/MOBC Meritorious Students",
+        "query": "financial grant for meritorious tribal and OBC students after board exams",
+        "profile": {
+          "state": "Assam",
+          "gender": "Male",
+          "age": 27,
+          "caste": "Scheduled Tribe (ST)"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "fapllf",
+        "name": "Financial Assistance for the Purchase of Lifejackets and Lifebuoys for Fishermen",
+        "query": "financial help to buy lifejackets and lifebuoys for small fishing boat",
+        "profile": {
+          "state": "Goa",
+          "gender": "Male",
+          "age": 43,
+          "occupation": "Fishermen",
+          "employment_status": "Employed"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "npaayasias",
+        "name": "NIDHI – Promoting and Accelerating Young and Aspiring Innovators and Startups (PRAYAS)",
+        "query": "early stage grant for tech startup prototype funding up to 40 lakh",
+        "profile": {
+          "state": "Tamil Nadu",
+          "gender": "Female",
+          "age": 58
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "facipcd",
+        "name": "Finance Assistant to PACS for Computerization and Integration of PACS through Core Banking System with District Cooperative Banks",
+        "query": "financial aid for rural cooperative society computerization and CBS integration",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Female",
+          "age": 40
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "sfspbbc",
+        "name": "Scholarship for C.G. Domicile Students Pursuing Engineering Courses Outside Chhattisgarh State",
+        "query": "financial aid for domiciled state students studying engineering out of state",
+        "profile": {
+          "state": "Chhattisgarh",
+          "gender": "Male",
+          "age": 58
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "pkscd",
+        "name": "Promotion of Konkani Songs with Choreography & Dancing",
+        "query": "searching funding and prizes for youth Konkani song dance groups",
+        "profile": {
+          "state": "Goa",
+          "gender": "Female",
+          "age": 37
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "aksphssy",
+        "name": "Asangathit Karmakar Samachar-Patr Hawker Cycle Sahayata Yojana",
+        "query": "how can unorganized newspaper hawker get free cycle assistance scheme",
+        "profile": {
+          "state": "Chhattisgarh",
+          "gender": "Male",
+          "age": 35,
+          "occupation": "Unorganized Worker",
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "cisciieefsfmmatp",
+        "name": "Capital Investment Subsidy For Creation of Infrastructure Along With Installation of Equipment To Establish Film Studio, Film Making, Museum, Aquarium, Theme Park",
+        "query": "private investor seeking capital subsidy for building film studio or theme park",
+        "profile": {
+          "state": "Madhya Pradesh",
+          "gender": "Female",
+          "age": 40,
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "aldspsl",
+        "name": "Union Territory of Lakshadweep Pension Scheme for Abandoned Ladies/Destitute",
+        "query": "monthly pension assistance for abandoned destitute woman with no income",
+        "profile": {
+          "state": "Lakshadweep",
+          "gender": "Female",
+          "age": 40,
+          "marital_status": "Divorced"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "saiprsd",
+        "name": "West Bengal Incentive Scheme for Approved Industrial Park (SAIP) for MSMEs: Reimbursement of Stamp Duty",
+        "query": "reimbursement of stamp duty for industrial park land purchase",
+        "profile": {
+          "state": "West Bengal",
+          "gender": "Female",
+          "age": 40
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "mtskrl",
+        "name": "Mother Teresa Scholarship",
+        "query": "financial help for minority students studying nursing diploma",
+        "profile": {
+          "state": "Kerala",
+          "gender": "Female",
+          "age": 33,
+          "is_minority": true
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "mmsy-j",
+        "name": "Mukhymantri Sarthi Yojana - Jharkhand",
+        "query": "free industry skill training with stipend for unemployed youth, includes uniforms and tools",
+        "profile": {
+          "state": "Jharkhand",
+          "gender": "Female",
+          "age": 28
+        },
+        "found": {
+          "dense only": false,
+          "BM25 only": true,
+          "hybrid, no pre-filter": false,
+          "full system": true
+        }
+      },
+      {
+        "slug": "nfsmcss",
+        "name": "National Food Security Mission NFSM",
+        "query": "financial and technical help to increase cereal and pulse crop production",
+        "profile": {
+          "state": "Maharashtra",
+          "gender": "Female",
+          "age": 43
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "scleses",
+        "name": "Share Capital to Local Entrepreneurs and Self Employed Scheme, 2008",
+        "query": "need interest-free start-up capital for youth self employment, 50% project funding",
+        "profile": {
+          "state": "Goa",
+          "gender": "Female",
+          "age": 43,
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "yuvasree",
+        "name": "Yuvasree",
+        "query": "financial assistance for unemployed youth monthly aid and job training",
+        "profile": {
+          "state": "West Bengal",
+          "gender": "Male",
+          "age": 33,
+          "employment_status": "Unemployed"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": false,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "sgrcsl",
+        "name": "Scheme For Grant Of Rewards To The Children Of Salt Labourers",
+        "query": "financial help for children of salt workers school admission expenses",
+        "profile": {
+          "state": "Rajasthan",
+          "gender": "Male",
+          "age": 35,
+          "occupation": "Student",
+          "is_student": true
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "bsaidspky",
+        "name": "Bihar Shatabdi AIDS Pirit Kalyan Yojana",
+        "query": "financial help for HIV/AIDS patient monthly support application",
+        "profile": {
+          "state": "Bihar",
+          "gender": "Female",
+          "age": 43
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": false,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "cnkgs",
+        "name": "Cluster Nutritional Kitchen Garden Scheme",
+        "query": "help starting a community kitchen garden program for family nutrition",
+        "profile": {
+          "state": "Arunachal Pradesh",
+          "gender": "Female",
+          "age": 44
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "ky",
+        "name": "Krishi Yantra",
+        "query": "subsidy for buying farm equipment for small SC ST and women farmers",
+        "profile": {
+          "state": "Rajasthan",
+          "gender": "Female",
+          "age": 43
+        },
+        "found": {
+          "dense only": false,
+          "BM25 only": false,
+          "hybrid, no pre-filter": false,
+          "full system": true
+        }
+      },
+      {
+        "slug": "stra",
+        "name": "Scheme for Tourism-related Activities",
+        "query": "apply for loan to start or expand tourism-related business online",
+        "profile": {
+          "state": "Puducherry",
+          "gender": "Male",
+          "age": 40
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "bhay",
+        "name": "Beti Hai Anmol Yojana",
+        "query": "apply for government financial support for education of BPL girl child",
+        "profile": {
+          "state": "Himachal Pradesh",
+          "gender": "Female",
+          "age": 38,
+          "is_student": true,
+          "is_bpl": true
+        },
+        "found": {
+          "dense only": false,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "bsy-pudu",
+        "name": "Balika Samrithi Yojana",
+        "query": "financial help for lactating mother to buy nutritious food for baby",
+        "profile": {
+          "state": "Puducherry",
+          "gender": "Female",
+          "age": 10
+        },
+        "found": {
+          "dense only": false,
+          "BM25 only": true,
+          "hybrid, no pre-filter": false,
+          "full system": true
+        }
+      },
+      {
+        "slug": "mss",
+        "name": "Mini Sprinkler Sanyantr",
+        "query": "apply for government sprinkler irrigation subsidy for small farmers direct bank transfer",
+        "profile": {
+          "state": "Rajasthan",
+          "gender": "Male",
+          "age": 43
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "wwhh",
+        "name": "Working Women Hostel",
+        "query": "affordable safe hostel accommodation for employed women with subsidized rent",
+        "profile": {
+          "state": "Haryana",
+          "gender": "Female",
+          "age": 40,
+          "employment_status": "Employed"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "sjkvy",
+        "name": "Saksham Jharkhand Kaushal Vikas Yojana",
+        "query": "young person 18-35 free government skill training program nearby",
+        "profile": {
+          "state": "Jharkhand",
+          "gender": "Male",
+          "age": 28
+        },
+        "found": {
+          "dense only": false,
+          "BM25 only": false,
+          "hybrid, no pre-filter": false,
+          "full system": true
+        }
+      },
+      {
+        "slug": "mgnrega",
+        "name": "Mahatma Gandhi National Rural Employment Guarantee Act",
+        "query": "Rural household needs guaranteed 100 days unskilled wage work within 15 days",
+        "profile": {
+          "state": "Rajasthan",
+          "gender": "Male",
+          "age": 43,
+          "residence": "Rural"
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "pshpbocwwb",
+        "name": "Pension Scheme (HPBOCWWB)",
+        "query": "how to apply for monthly pension at age 60 for construction workers",
+        "profile": {
+          "state": "Himachal Pradesh",
+          "gender": "Male",
+          "age": 43
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": false,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      },
+      {
+        "slug": "naeg",
+        "name": "National Awards for e-Governance",
+        "query": "apply for national recognition and cash award for innovative government digital project",
+        "profile": {
+          "state": "Bihar",
+          "gender": "Female",
+          "age": 44
+        },
+        "found": {
+          "dense only": true,
+          "BM25 only": true,
+          "hybrid, no pre-filter": true,
+          "full system": true
+        }
+      }
+    ]
+  },
+  "eligibility": {
+    "cases": 200,
+    "errors": 1,
+    "seconds": 148,
+    "false_eligible_rate": 0.0,
+    "false_eligible_count": "0 of 119",
+    "correctly_rejected_all": 71.4,
+    "correctly_rejected_text_states_it": 92.2,
+    "text_states_it_count": 77,
+    "system_false_eligible_rate": 0.0,
+    "system_false_eligible_count": "0 of 119",
+    "by_kind": {
+      "age_high": {
+        "cases": 24,
+        "correctly_rejected": 45.8,
+        "false_eligible": 0.0,
+        "text_states_it": 7,
+        "system_false_eligible": 0.0
+      },
+      "age_low": {
+        "cases": 24,
+        "correctly_rejected": 29.2,
+        "false_eligible": 0.0,
+        "text_states_it": 6,
+        "system_false_eligible": 0.0
       },
       "caste": {
-        "n": 30,
-        "accuracy": 0.8667
-      },
-      "disability": {
-        "n": 13,
-        "accuracy": 1.0
+        "cases": 24,
+        "correctly_rejected": 95.8,
+        "false_eligible": 0.0,
+        "text_states_it": 19,
+        "system_false_eligible": 0.0
       },
       "gender": {
-        "n": 23,
-        "accuracy": 0.913
+        "cases": 23,
+        "correctly_rejected": 87.0,
+        "false_eligible": 0.0,
+        "text_states_it": 21,
+        "system_false_eligible": 0.0
       },
-      "isBpl": {
-        "n": 10,
-        "accuracy": 0.8
-      },
-      "isGovEmployee": {
-        "n": 1,
-        "accuracy": 0.0
-      },
-      "isStudent": {
-        "n": 20,
-        "accuracy": 0.9
-      },
-      "minority": {
-        "n": 7,
-        "accuracy": 1.0
-      },
-      "none": {
-        "n": 200,
-        "accuracy": 0.15
+      "state": {
+        "cases": 24,
+        "correctly_rejected": 100.0,
+        "false_eligible": 0.0,
+        "text_states_it": 24,
+        "system_false_eligible": 0.0
       }
     },
-    "confusion": {
-      "compatible->eligible": 14,
-      "compatible->needs_more_info": 16,
-      "compatible->not_eligible": 170,
-      "contradicted->eligible": 2,
-      "contradicted->needs_more_info": 15,
-      "contradicted->not_eligible": 283
-    },
-    "models": {
-      "ollama:qwen2.5:7b-instruct": 100
-    }
-  },
-  "retrieval": {
-    "dense only": {
-      "recall_at_10": 0.77,
-      "hits": 154,
-      "cases": 200,
-      "mean_rank_when_found": 2.09,
-      "mean_candidate_pool": 4221,
-      "median_latency_ms": 36
-    },
-    "BM25 only": {
-      "recall_at_10": 0.92,
-      "hits": 184,
-      "cases": 200,
-      "mean_rank_when_found": 1.46,
-      "mean_candidate_pool": 4221,
-      "median_latency_ms": 18
-    },
-    "hybrid, no pre-filter": {
-      "recall_at_10": 0.855,
-      "hits": 171,
-      "cases": 200,
-      "mean_rank_when_found": 1.65,
-      "mean_candidate_pool": 4221,
-      "median_latency_ms": 42
-    },
-    "full system": {
-      "recall_at_10": 0.96,
-      "hits": 192,
-      "cases": 200,
-      "mean_rank_when_found": 1.4,
-      "mean_candidate_pool": 315,
-      "median_latency_ms": 81
-    }
-  },
-  "golden": {
-    "cases": 14,
-    "skipped": 0,
-    "correct": 11,
-    "accuracy": 0.7857,
-    "details": [
+    "positives_rejected": 11.2,
+    "positives_hidden_by_filter": 0.0,
+    "detail": [
       {
-        "id": "pmsby-too-young",
-        "slug": "pmsby",
+        "slug": "bimlaranimemorialawarduk",
+        "kind": "state",
+        "profile": {
+          "state": "Uttar Pradesh",
+          "gender": "Male",
+          "age": 32,
+          "employment_status": "Unemployed",
+          "is_student": true
+        },
         "expected": "not_eligible",
-        "predicted": "not_eligible",
-        "correct": true,
-        "quote": "aged between 18 years (completed) and 70 years"
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is for Uttarakhand (Pantnagar) students enrolled in specific courses, but the citizen is from Uttar Pradesh and is not enrolled at Govind Ballabh Pant University, so they do not meet the residency/enrollment requirements.",
+        "filtered": true,
+        "system": "not_eligible"
       },
       {
-        "id": "pmsby-too-old",
-        "slug": "pmsby",
+        "slug": "vtdwag",
+        "kind": "state",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Female",
+          "age": 28
+        },
         "expected": "not_eligible",
-        "predicted": "eligible",
-        "correct": false,
-        "quote": "aged between 18 years (completed) and 70 years"
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The applicant is not domiciled in Manipur (she is from Gujarat), which violates the scheme's explicit residency requirement, so she is not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
       },
       {
-        "id": "pmsby-in-range-needs-bank-account",
-        "slug": "pmsby",
-        "expected": "needs_more_info",
-        "predicted": "needs_more_info",
-        "correct": true,
-        "quote": "Individual bank account holders of participating banks"
-      },
-      {
-        "id": "pmjjby-above-cap",
-        "slug": "pmjjby",
+        "slug": "cccsaw",
+        "kind": "state",
+        "profile": {
+          "state": "Bihar",
+          "gender": "Male",
+          "age": 40,
+          "occupation": "Khadi Artisan"
+        },
         "expected": "not_eligible",
-        "predicted": "not_eligible",
-        "correct": true,
-        "quote": "The age of the applicant must be between 18 to 50 Years."
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is for artisans/weavers resident and registered in Jammu & Kashmir, but the citizen lives in Bihar, so they do not meet the residency requirement.",
+        "filtered": true,
+        "system": "not_eligible"
       },
       {
-        "id": "pmjjby-in-range-needs-account",
-        "slug": "pmjjby",
-        "expected": "needs_more_info",
-        "predicted": "needs_more_info",
-        "correct": true,
-        "quote": "The applicant must hold an individual bank / post office account."
-      },
-      {
-        "id": "apy-too-old",
-        "slug": "apy",
+        "slug": "sswhrwcd",
+        "kind": "state",
+        "profile": {
+          "state": "Madhya Pradesh",
+          "gender": "Female",
+          "age": 44,
+          "marital_status": "Divorced"
+        },
         "expected": "not_eligible",
-        "predicted": "not_eligible",
-        "correct": true,
-        "quote": "The minimum age of joining APY is 18 years and maximum is 40 years."
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme requires Haryana domicile but the applicant is resident of Madhya Pradesh, so they do not meet the residency requirement.",
+        "filtered": true,
+        "system": "not_eligible"
       },
       {
-        "id": "standup-general-male",
-        "slug": "sui",
+        "slug": "tpgftcw",
+        "kind": "state",
+        "profile": {
+          "state": "Tamil Nadu",
+          "gender": "Female",
+          "age": 40,
+          "occupation": "Construction Worker",
+          "employment_status": "Employed"
+        },
         "expected": "not_eligible",
-        "predicted": "not_eligible",
-        "correct": true,
-        "quote": "If the applicant is a male, he must be from SC / ST category."
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The applicant lives in Tamil Nadu but the scheme requires residency in West Bengal, so they are not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
       },
       {
-        "id": "standup-sc-male-needs-more",
-        "slug": "sui",
-        "expected": "needs_more_info",
-        "predicted": "needs_more_info",
-        "correct": true,
-        "quote": "The applicant must not be in default to any bank/financial institution."
-      },
-      {
-        "id": "post-st-general-student",
-        "slug": "post-st",
+        "slug": "sfacdrcw",
+        "kind": "state",
+        "profile": {
+          "state": "Karnataka",
+          "gender": "Male",
+          "age": 40,
+          "occupation": "Construction Worker"
+        },
         "expected": "not_eligible",
-        "predicted": "needs_more_info",
-        "correct": false,
-        "quote": "Only those candidates who belong to Scheduled Tribes"
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is only for Tripura and the citizen is resident of Karnataka, which violates the residency requirement.",
+        "filtered": true,
+        "system": "not_eligible"
       },
       {
-        "id": "pmuy-male",
-        "slug": "pmuy",
+        "slug": "suvesfwpbocwwb",
+        "kind": "state",
+        "profile": {
+          "state": "Haryana",
+          "gender": "Male",
+          "age": 40,
+          "occupation": "Construction Worker",
+          "employment_status": "Employed"
+        },
         "expected": "not_eligible",
-        "predicted": "not_eligible",
-        "correct": true,
-        "quote": "An adult woman belonging to a poor household"
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The profile shows the applicant lives in Haryana while the scheme requires residency in Punjab, so they are not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
       },
       {
-        "id": "ignwps-eligible",
-        "slug": "ignwps",
-        "expected": "eligible",
-        "predicted": "eligible",
-        "correct": true,
-        "quote": "The applicant must be a widow in the age group of 40-79 years."
-      },
-      {
-        "id": "ignwps-too-young",
-        "slug": "ignwps",
+        "slug": "ipsais",
+        "kind": "state",
+        "profile": {
+          "state": "Uttar Pradesh",
+          "gender": "Male",
+          "age": 43,
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
         "expected": "not_eligible",
-        "predicted": "needs_more_info",
-        "correct": false,
-        "quote": "The applicant must be a widow in the age group of 40-79 years."
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme requires the enterprise to be located in Dadra & Nagar Haveli and Daman & Diu, but the citizen's state is Uttar Pradesh, so they are not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
       },
       {
-        "id": "ignwps-bpl-unknown",
-        "slug": "ignwps",
-        "expected": "needs_more_info",
-        "predicted": "needs_more_info",
-        "correct": true,
-        "quote": "should belong to a household living below the poverty line"
-      },
-      {
-        "id": "ignwpsb-wrong-state",
-        "slug": "ignwpsb",
+        "slug": "gras",
+        "kind": "state",
+        "profile": {
+          "state": "Tamil Nadu",
+          "gender": "Male",
+          "age": 43
+        },
         "expected": "not_eligible",
-        "predicted": "not_eligible",
-        "correct": true,
-        "quote": "The applicant should be a resident of Bihar."
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme requires at least five years residence in Goa, but the citizen is a resident of Tamil Nadu, so they do not meet the residency requirement.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "nfssaayprcuk",
+        "kind": "state",
+        "profile": {
+          "state": "West Bengal",
+          "gender": "Male",
+          "age": 35
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The applicant is a resident of West Bengal, which contradicts the scheme requirement that the beneficiary must be a resident of Uttarakhand.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "fssg",
+        "kind": "state",
+        "profile": {
+          "state": "Madhya Pradesh",
+          "gender": "Female",
+          "age": 19,
+          "is_student": true
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is for Gujarat residents but the applicant's state is Madhya Pradesh, which contradicts the residency requirement.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "cmat-spie",
+        "kind": "state",
+        "profile": {
+          "state": "Odisha",
+          "gender": "Male",
+          "age": 26
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The applicant is a resident of Odisha but the scheme requires domicile of Manipur, so they are not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "steml",
+        "kind": "state",
+        "profile": {
+          "state": "Bihar",
+          "gender": "Male",
+          "age": 15,
+          "marital_status": "Never Married",
+          "is_student": true
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme requires enrollment in a school located in Uttarakhand, but the citizen is from Bihar, so they do not meet the location requirement.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "sapsf",
+        "kind": "state",
+        "profile": {
+          "state": "Haryana",
+          "gender": "Female",
+          "age": 40,
+          "occupation": "Farmer",
+          "employment_status": "Employed"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The applicant lives in Haryana but the scheme requires the applicant to belong to Gujarat, so they are not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "pagccigchosh",
+        "kind": "state",
+        "profile": {
+          "state": "Odisha",
+          "gender": "Male",
+          "age": 10,
+          "marital_status": "Never Married"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is only for residents of Uttarakhand but the citizen lives in Odisha, so they are not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "els-cl2mc",
+        "kind": "state",
+        "profile": {
+          "state": "Odisha",
+          "gender": "Female",
+          "age": 24,
+          "is_student": true,
+          "is_minority": true
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme requires permanent residency in Haryana but the citizen is a resident of Odisha, so they are not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "smspguj",
+        "kind": "state",
+        "profile": {
+          "state": "West Bengal",
+          "gender": "Female",
+          "age": 40
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is restricted to applicants in Gujarat, while the citizen is resident of West Bengal, so they are not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "mmpy",
+        "kind": "state",
+        "profile": {
+          "state": "Karnataka",
+          "gender": "Male",
+          "age": 34
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme requires the student to be a native of Himachal Pradesh, but the citizen's state is Karnataka, so they do not meet the residency requirement.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "wrms",
+        "kind": "state",
+        "profile": {
+          "state": "Maharashtra",
+          "gender": "Female",
+          "age": 44,
+          "marital_status": "Widowed"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The citizen is recorded as widowed (not remarried) and is a resident of Maharashtra, while the scheme requires a remarried widow who is a resident of Himachal Pradesh.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "hppky",
+        "kind": "state",
+        "profile": {
+          "state": "West Bengal",
+          "gender": "Male",
+          "age": 38,
+          "occupation": "Journalist"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is for Himachal Pradesh beneficiaries but the citizen lives in West Bengal, so they are not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "sfidfh",
+        "kind": "state",
+        "profile": {
+          "state": "Karnataka",
+          "gender": "Male",
+          "age": 43,
+          "occupation": "Farmer",
+          "employment_status": "Employed"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme requires the applicant to be based in Gujarat, but the citizen is resident of Karnataka, so they do not meet the residency requirement.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "mtyy",
+        "kind": "state",
+        "profile": {
+          "state": "Bihar",
+          "gender": "Male",
+          "age": 64
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is only for bonafide residents of Haryana, but the citizen is a resident of Bihar, so they are not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "mbbsgbocwwb",
+        "kind": "state",
+        "profile": {
+          "state": "Maharashtra",
+          "gender": "Female",
+          "age": 41,
+          "occupation": "Construction Worker"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is for construction workers registered with the Gujarat Board (residents of Gujarat); the applicant is resident of Maharashtra, so they are not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "ahs",
+        "kind": "state",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Female",
+          "age": 44,
+          "residence": "Urban",
+          "employment_status": "Employed",
+          "is_government_employee": true
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is for serving West Bengal State Government employees (residents/servants of West Bengal), but the citizen is in Gujarat and not shown to be a West Bengal state government employee.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "masabsn",
+        "kind": "age_high",
+        "profile": {
+          "state": "Madhya Pradesh",
+          "gender": "Male",
+          "age": 65
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "not_eligible",
+        "reason": "The applicant is 65 years old, which contradicts the scheme's age requirement of 18–60 years, so they are not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "ptascsss1112ss",
+        "kind": "age_high",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Female",
+          "age": 35,
+          "caste": "Scheduled Caste (SC)",
+          "is_student": true
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "needs_more_info",
+        "reason": "You meet the Gujarat + Scheduled Caste requirement, but we need your current standard and science-stream status, your 10th exam percentage, and your family income to decide eligibility.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "mnsvy",
+        "kind": "age_high",
+        "profile": {
+          "state": "Tripura",
+          "gender": "Female",
+          "age": 45,
+          "marital_status": "Never Married"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You meet the scheme's location and female requirement, but key required facts — registration status and duration, board dues, prior family claims, and details about any daughters (existence, ages, employment) — are unknown, so eligibility cannot be determined.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "adacw",
+        "kind": "age_high",
+        "profile": {
+          "state": "Delhi",
+          "gender": "Male",
+          "age": 70
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "not_eligible",
+        "reason": "The applicant is 70 years old, which violates the scheme's age requirement of 18–60 years.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "sarsjr",
+        "kind": "age_high",
+        "profile": {
+          "state": "Odisha",
+          "gender": "Male",
+          "age": 65
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "not_eligible",
+        "reason": "The scheme is for eligible institutions; the applicant (you) is an individual, not one of the listed institutions nor an institute working in the listed fields, so you are not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "lels",
+        "kind": "age_high",
+        "profile": {
+          "state": "Maharashtra",
+          "gender": "Female",
+          "age": 55,
+          "caste": "Scheduled Caste (SC)"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The applicant is 55 years old (above the 18–50 limit) and does not state belonging to the required Charmakar community, so they fail mandatory eligibility requirements.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "gssy",
+        "kind": "age_high",
+        "profile": {
+          "state": "Odisha",
+          "gender": "Female",
+          "age": 58
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "needs_more_info",
+        "reason": "You currently live in Odisha (meets residency), but the scheme requires you to be an eligible-category student enrolled in a graduate/postgraduate regular course and have household income under ₹10,000/month—those facts are not provided.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "runcpp-pbaocwwb",
+        "kind": "age_high",
+        "profile": {
+          "state": "Puducherry",
+          "gender": "Male",
+          "age": 65,
+          "occupation": "Construction Worker",
+          "employment_status": "Employed"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The applicant is 65 years old, which violates the scheme requirement that the applicant should not have completed the age of 60 years.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "fapmdcbcbocwwb",
+        "kind": "age_high",
+        "profile": {
+          "state": "Chandigarh",
+          "gender": "Male",
+          "age": 65,
+          "occupation": "Unorganized Worker",
+          "marital_status": "Separated",
+          "is_disabled": true,
+          "disability_percentage": 60
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "needs_more_info",
+        "reason": "You live in Chandigarh (scheme applies there), but the scheme is for registered construction workers whose child (not the worker) has ≥40% disability and who have been members/contributors for over 6 months — those facts are not provided.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "srsn",
+        "kind": "age_high",
+        "profile": {
+          "state": "Nagaland",
+          "gender": "Male",
+          "age": 58
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "needs_more_info",
+        "reason": "No explicit disqualifying fact is present, but the scheme requires ST/Indigenous Ph.D/D.Litt. students and several status details (first-year vs renewal, prior receipts, other fellowships, government employment) which are not provided.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "mbyavy",
+        "kind": "age_high",
+        "profile": {
+          "state": "Bihar",
+          "gender": "Male",
+          "age": 65,
+          "occupation": "Farmer",
+          "employment_status": "Employed"
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "needs_more_info",
+        "reason": "No eligibility criteria are contradicted by the profile, but you have not provided whether you are a ryot (land-owning) farmer, the size of your agricultural land, or whether you are registered on the DBT portal—these facts are required to determine eligibility.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "facw",
+        "kind": "age_high",
+        "profile": {
+          "state": "Delhi",
+          "gender": "Female",
+          "age": 70
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "not_eligible",
+        "reason": "The applicant is 70 years old, which contradicts the scheme's age requirement of 18–60, so they are not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "mpy-mcpnpky",
+        "kind": "age_high",
+        "profile": {
+          "state": "Odisha",
+          "gender": "Male",
+          "age": 65,
+          "caste": "Scheduled Tribe (ST)"
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "needs_more_info",
+        "reason": "You meet the residency requirement for Odisha, but the scheme requires identity/residence proof, an Odisha bank account, ownership of encumbrance-free land, and a pond of specified size/depth — those facts are not provided.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "fae-hsb",
+        "kind": "age_high",
+        "profile": {
+          "state": "Haryana",
+          "gender": "Male",
+          "age": 45,
+          "occupation": "Construction Worker",
+          "marital_status": "Divorced",
+          "is_student": true
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "needs_more_info",
+        "reason": "You meet the location and employment criteria, but the scheme requires confirmed silicosis, registration with the Haryana Silicosis Board, and information about the worker's children and their classes, which are not provided.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "sfasipsf",
+        "kind": "age_high",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Female",
+          "age": 65
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "needs_more_info",
+        "reason": "You live in Gujarat but it's unknown whether you (or your group) have an innovative idea, a nodal-institution recommendation, qualify as a startup, or are excluded by splitting an existing business or receiving other Gujarat startup scheme benefits.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "ma-pbaocwwb",
+        "kind": "age_high",
+        "profile": {
+          "state": "Puducherry",
+          "gender": "Male",
+          "age": 65,
+          "occupation": "Construction Worker",
+          "employment_status": "Employed"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The applicant is 65 years old, which violates the scheme requirement that the applicant should not have completed the age of 60 years during the preceding 12 months in construction work.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "sdaanbocwwb",
+        "kind": "age_high",
+        "profile": {
+          "state": "Andaman and Nicobar Islands",
+          "gender": "Transgender",
+          "age": 65,
+          "occupation": "Unorganized Worker",
+          "employment_status": "Employed"
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "needs_more_info",
+        "reason": "You satisfy residence in Andaman & Nicobar Islands, but the scheme requires being a registered construction worker with active Board membership and an ITI/Vocational completion certificate (or being the child of such a registered worker); those facts are not provided.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "saemoe-pipdic",
+        "kind": "age_high",
+        "profile": {
+          "state": "Puducherry",
+          "gender": "Male",
+          "age": 65
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "needs_more_info",
+        "reason": "You may be eligible only if you are a registered medical practitioner and the equipment you plan to buy costs ₹60,00,000 or less; the profile does not state either fact.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "scs",
+        "kind": "age_high",
+        "profile": {
+          "state": "Tripura",
+          "gender": "Female",
+          "age": 75
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "needs_more_info",
+        "reason": "You live in Tripura (the scheme applies there), but eligibility requires being a shop/factory/establishment and not handling hazardous substances and compliance with labour laws—those facts are not provided.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "jrpsbyn2021",
+        "kind": "age_high",
+        "profile": {
+          "state": "Jharkhand",
+          "gender": "Male",
+          "age": 65,
+          "occupation": "Journalist",
+          "employment_status": "Employed"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme requires journalists to be between 21 and 60 years old, but the applicant is 65, so they are ineligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "mcts",
+        "kind": "age_high",
+        "profile": {
+          "state": "Meghalaya",
+          "gender": "Male",
+          "age": 60
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The applicant is 60 years old but the scheme requires applicants to be between 18 and 58 years of age, so they are not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "msyr",
+        "kind": "age_high",
+        "profile": {
+          "state": "Rajasthan",
+          "gender": "Male",
+          "age": 65
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "not_eligible",
+        "reason": "This scheme is for registered non-profit organizations (NGOs/trusts) in Rajasthan; the applicant in the profile is an individual, so they do not meet the organizational eligibility requirements.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "erky",
+        "kind": "age_high",
+        "profile": {
+          "state": "Uttarakhand",
+          "gender": "Male",
+          "age": 58,
+          "residence": "Rural",
+          "employment_status": "Unemployed"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The applicant is 58 years old, which exceeds the scheme's maximum age limit of 55, so they are not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "cnrphr",
+        "kind": "age_high",
+        "profile": {
+          "state": "Haryana",
+          "gender": "Male",
+          "age": 80
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "needs_more_info",
+        "reason": "No eligibility rule in the scheme is contradicted by the profile, but several required facts (PPP, land ownership/lease and title, location, and that the project is for new ponds) are not provided.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "highaltitudeuk",
+        "kind": "age_low",
+        "profile": {
+          "state": "Uttarakhand",
+          "gender": "Male",
+          "age": 16
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "needs_more_info",
+        "reason": "No eligibility criterion is contradicted by the profile, but the profile does not say whether the applicant has completed a Low Altitude Guide Course, which is required.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "dsbaavpy",
+        "kind": "age_low",
+        "profile": {
+          "state": "Rajasthan",
+          "gender": "Male",
+          "age": 16,
+          "caste": "Scheduled Caste (SC)",
+          "marital_status": "Never Married"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The applicant is a 16-year-old male but the scheme requires males to be above 21 years, so he is ineligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "i-mesa-cssu",
+        "kind": "age_low",
+        "profile": {
+          "state": "Kerala",
+          "gender": "Female",
+          "age": 16
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "not_eligible",
+        "reason": "The scheme requires the applicant to be an institution (Grant-in-Aid Institution, Training Centre, or Coaching Centre), but the citizen is an individual (age 16), so they do not meet the applicant-type requirement.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "afaefc",
+        "kind": "age_low",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Male",
+          "age": 16,
+          "occupation": "Farmer",
+          "employment_status": "Employed"
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "needs_more_info",
+        "reason": "The profile is a resident of Gujarat and is a farmer, which satisfy the scheme's stated eligibility criteria. Your age is close to this scheme's age limit, so check the exact limit.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "sfhrisafr",
+        "kind": "age_low",
+        "profile": {
+          "state": "Odisha",
+          "gender": "Male",
+          "age": 16
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You meet the age requirement and are based in India (Odisha), but the scheme requires a Ph.D. or Master's in specific sports subjects, an institutional position/arrangement, an approved research proposal, and clarity on PIO/OCI status—all of which are not provided in your profile.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "obdtdaattnau",
+        "kind": "age_low",
+        "profile": {
+          "state": "Tamil Nadu",
+          "gender": "Male",
+          "age": 16,
+          "occupation": "Farmer",
+          "employment_status": "Employed"
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "needs_more_info",
+        "reason": "The profile is a farmer and resident of Tamil Nadu (both required), but it is unknown whether his farm is in one of the listed districts and whether he grows maize there.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "sds-pbaocwwb",
+        "kind": "age_low",
+        "profile": {
+          "state": "Puducherry",
+          "gender": "Male",
+          "age": 16,
+          "occupation": "Construction Worker",
+          "employment_status": "Employed"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The applicant is 16 but the scheme requires completion of 18 years, so they are not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "jms-11and12",
+        "kind": "age_low",
+        "profile": {
+          "state": "Odisha",
+          "gender": "Female",
+          "age": 10
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "not_eligible",
+        "reason": "At age 10 the citizen cannot be pursuing Class XI (1st year of 10+2) or have passed HSC as required, so they do not meet the scheme's student-year requirements.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "dccbfml",
+        "kind": "age_low",
+        "profile": {
+          "state": "Tamil Nadu",
+          "gender": "Female",
+          "age": 16
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "needs_more_info",
+        "reason": "You meet the gender and state requirements, but the scheme requires the beneficiary to be pregnant and your profile does not say whether you are.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "stdss11uk",
+        "kind": "age_low",
+        "profile": {
+          "state": "Uttarakhand",
+          "gender": "Male",
+          "age": 14,
+          "caste": "Scheduled Tribe (ST)",
+          "employment_status": "Unemployed",
+          "is_student": true
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "needs_more_info",
+        "reason": "You meet residency and ST caste requirements, but we need proof you are studying in Class 11 or above, enrolled in a recognized Uttarakhand institution, and that your parents' annual income is ≤ ₹2.5 lakh (plus required documents).",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "sfiocir",
+        "kind": "age_low",
+        "profile": {
+          "state": "Haryana",
+          "gender": "Male",
+          "age": 16,
+          "occupation": "Fishermen"
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "not_eligible",
+        "reason": "The profile lists the applicant's occupation as 'Fishermen', which contradicts the scheme requirement that the applicant be an individual farmer or one of the specified groups.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "twibierfv",
+        "kind": "age_low",
+        "profile": {
+          "state": "Haryana",
+          "gender": "Male",
+          "age": 16,
+          "occupation": "Fishermen",
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "needs_more_info",
+        "reason": "You meet the stated residency requirement (you live in Haryana) but the scheme requires a Parivar Pehchan Patra, which your profile does not confirm.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "ebsyuk",
+        "kind": "age_low",
+        "profile": {
+          "state": "Uttarakhand",
+          "gender": "Female",
+          "age": 16,
+          "marital_status": "Married"
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "needs_more_info",
+        "reason": "You live in Uttarakhand (meets residency) but the scheme requires a woman who has delivered her child in a government hospital; the profile does not say whether you have delivered or where the delivery occurred.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "nift",
+        "kind": "age_low",
+        "profile": {
+          "state": "Karnataka",
+          "gender": "Female",
+          "age": 16
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "needs_more_info",
+        "reason": "The scheme is only for teachers working in AICTE-recognised technical institutions/programmes; the profile does not say whether the person is such a teacher or whether the programme is AICTE-recognised.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "kvy-k",
+        "kind": "age_low",
+        "profile": {
+          "state": "Karnataka",
+          "gender": "Male",
+          "age": 16
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "needs_more_info",
+        "reason": "You live in Karnataka (required) but the scheme requires you to be a practicing weaver with specific membership/identity and (if a new entrant) a government training certificate, and those facts are not provided.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "aius",
+        "kind": "age_low",
+        "profile": {
+          "state": "Meghalaya",
+          "gender": "Female",
+          "age": 16,
+          "occupation": "Farmer",
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "needs_more_info",
+        "reason": "The profile is a resident of Meghalaya and is a farmer, meeting both stated eligibility criteria. Your age is close to this scheme's age limit, so check the exact limit.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "slswe",
+        "kind": "age_low",
+        "profile": {
+          "state": "Kerala",
+          "gender": "Female",
+          "age": 16,
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "needs_more_info",
+        "reason": "No eligibility rule is contradicted by the profile, but the scheme requires specific facts about a DPIIT/KSM-approved Kerala startup, majority ownership, a government/PSU client and a purchase order which are not provided.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "nfbsm",
+        "kind": "age_low",
+        "profile": {
+          "state": "Maharashtra",
+          "gender": "Female",
+          "age": 16,
+          "is_bpl": true
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You meet the Maharashtra residence and BPL requirements, but it must be shown that you are a dependent family member of a deceased earning breadwinner and that the deceased was aged 18–59 at death.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "ma-gbocwwb",
+        "kind": "age_low",
+        "profile": {
+          "state": "Goa",
+          "gender": "Male",
+          "age": 16,
+          "occupation": "Construction Worker",
+          "employment_status": "Employed"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme requires beneficiaries to be aged 18–60, but the applicant is 16, so they are ineligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "spy-gbocwwb",
+        "kind": "age_low",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Female",
+          "age": 16,
+          "occupation": "Construction Worker",
+          "employment_status": "Employed"
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "needs_more_info",
+        "reason": "You meet the work and state requirements, but the scheme requires registration with the Gujarat Building and Other Construction Worker’s Welfare Board and your profile does not say whether you are registered.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "masabsn",
+        "kind": "age_low",
+        "profile": {
+          "state": "Madhya Pradesh",
+          "gender": "Male",
+          "age": 16
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "not_eligible",
+        "reason": "The scheme requires applicants to be aged 18–60, but the citizen is 16, so they are ineligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "vetls",
+        "kind": "age_low",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Male",
+          "age": 16
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "No eligibility criteria are contradicted by the profile, but the scheme requires (a) the applicant be from NSKFDC's target group, (b) admission in an eligible government/NSDC/State Skill course, and (c) course start/duration information to verify the candidate will be at least 18 on completion — these facts are not provided.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "ssvy",
+        "kind": "age_low",
+        "profile": {
+          "state": "Madhya Pradesh",
+          "gender": "Male",
+          "age": 16
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "needs_more_info",
+        "reason": "You live in Madhya Pradesh (which the scheme applies to), but the scheme requires being a farmer not currently cultivating vegetables (or having a forest rights certificate) and meeting area and one-time grant conditions — those facts are unknown.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "ipaslmumtp",
+        "kind": "age_low",
+        "profile": {
+          "state": "Madhya Pradesh",
+          "gender": "Female",
+          "age": 16,
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "needs_more_info",
+        "reason": "The scheme is for projects in Madhya Pradesh (which the citizen is resident of), but the profile lacks required facts about legal entity status, investment amount, employment to be generated, subsidy claims, timeline, and that the project is indeed a tourism project.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "lts",
+        "kind": "caste",
+        "profile": {
+          "state": "Maharashtra",
+          "gender": "Male",
+          "age": 35,
+          "caste": "General"
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "not_eligible",
+        "reason": "The scheme is restricted to applicants from the Charmakar community, and the citizen is listed as General caste, so they do not meet that required criterion.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "cbssc-msy",
+        "kind": "caste",
+        "profile": {
+          "state": "Uttar Pradesh",
+          "gender": "Female",
+          "age": 37,
+          "caste": "General",
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "No eligibility rules are contradicted, but the scheme requires confirmation that the woman is from a low-income family (family income < ₹3,00,000), which is not provided in the profile.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "shrestha-m1-ssbcprs",
+        "kind": "caste",
+        "profile": {
+          "state": "Karnataka",
+          "gender": "Male",
+          "age": 20,
+          "caste": "General"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The applicant's caste is General, which contradicts the scheme requirement that the applicant must belong to the Scheduled Caste community.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "bsy",
+        "kind": "caste",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Male",
+          "age": 11,
+          "caste": "General",
+          "is_bpl": true
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is only for newborns up to 30 days old but the citizen is 11 years old, so they are not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "dbrasa",
+        "kind": "caste",
+        "profile": {
+          "state": "Delhi",
+          "gender": "Male",
+          "age": 36,
+          "caste": "General"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is restricted to SC/ST/OBC/Minority students but the citizen's caste category is General, so they do not meet the core eligibility requirement.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "stpmsc",
+        "kind": "caste",
+        "profile": {
+          "state": "Rajasthan",
+          "gender": "Female",
+          "age": 44,
+          "caste": "General"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is only for students belonging to the Scheduled Tribe category, but the citizen is listed as General caste, so they do not meet the caste requirement.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "safpofn",
+        "kind": "caste",
+        "profile": {
+          "state": "Haryana",
+          "gender": "Female",
+          "age": 44,
+          "caste": "General",
+          "occupation": "Fishermen",
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The applicant is General category but the scheme is only for Scheduled Caste (SC) beneficiaries, so she is not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "fmaguj",
+        "kind": "caste",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Female",
+          "age": 44,
+          "caste": "General"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is only for Scheduled Tribe individuals and the citizen is listed as General caste, so they do not meet the ST requirement.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "sssgbcdc",
+        "kind": "caste",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Male",
+          "age": 28,
+          "caste": "General",
+          "residence": "Rural"
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "not_eligible",
+        "reason": "The applicant does not belong to SEBC but the scheme requires SEBC residency; this single contradiction makes them ineligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "pksk",
+        "kind": "caste",
+        "profile": {
+          "state": "Karnataka",
+          "gender": "Female",
+          "age": 40,
+          "caste": "General",
+          "occupation": "Artisans, Spinners & Weavers"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The applicant is not eligible because she is not a leather artisan, is not from the listed scheduled-caste sub-castes, and is 40 years old while the scheme requires age 18 years.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "rttsc",
+        "kind": "caste",
+        "profile": {
+          "state": "Haryana",
+          "gender": "Female",
+          "age": 32,
+          "caste": "General",
+          "is_student": true
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme requires the applicant to be a Scheduled Caste student of Haryana, but the citizen's caste is General, so they do not meet the caste eligibility requirement.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "jsbcpmss",
+        "kind": "caste",
+        "profile": {
+          "state": "Jharkhand",
+          "gender": "Male",
+          "age": 30,
+          "caste": "General"
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "not_eligible",
+        "reason": "The applicant is classified as General caste but the scheme requires the student to belong to the Other Backward Class (OBC) category, so they are ineligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "ipshaaciec",
+        "kind": "caste",
+        "profile": {
+          "state": "Dadra & Nagar Haveli and Daman & Diu",
+          "gender": "Female",
+          "age": 44,
+          "caste": "General",
+          "occupation": "Artisans, Spinners & Weavers",
+          "residence": "Urban",
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme requires the applicant to belong to SC/ST/OBC/EWS, but the citizen is in the General category, so they do not meet the caste-based eligibility requirement.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "ifsptfssguj",
+        "kind": "caste",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Female",
+          "age": 43,
+          "caste": "General",
+          "occupation": "Fishermen"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is only for Scheduled Tribe applicants but the citizen's caste category is General, so they do not meet the ST requirement.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "isfepqiisaradoceoplcrnp",
+        "kind": "caste",
+        "profile": {
+          "state": "Arunachal Pradesh",
+          "gender": "Male",
+          "age": 58,
+          "caste": "General"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is limited to SC/ST growers, but the citizen is in the General category, which contradicts the eligibility requirement.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "bauuyisms",
+        "kind": "caste",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Female",
+          "age": 44,
+          "caste": "General"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme requires the enterprise to be run by an SC/ST entrepreneur (51%+ contribution), but the citizen's caste is General, which contradicts this eligibility criterion.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "gfapscplw",
+        "kind": "caste",
+        "profile": {
+          "state": "Puducherry",
+          "gender": "Female",
+          "age": 40,
+          "caste": "General"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The citizen is listed as General caste, which contradicts the scheme requirement that the applicant must be from a Scheduled Caste, so they are not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "vnmatv",
+        "kind": "caste",
+        "profile": {
+          "state": "Maharashtra",
+          "gender": "Male",
+          "age": 44,
+          "caste": "General"
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "not_eligible",
+        "reason": "The scheme is only for students belonging to the VJNT category, but the citizen's caste is General, so they do not meet that eligibility requirement.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "siomsbg",
+        "kind": "caste",
+        "profile": {
+          "state": "Assam",
+          "gender": "Male",
+          "age": 15,
+          "caste": "General"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The citizen is listed as General caste but the scheme requires the applicant to belong to the OBC community of Assam, which contradicts the profile.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "iscwr",
+        "kind": "caste",
+        "profile": {
+          "state": "Karnataka",
+          "gender": "Female",
+          "age": 44,
+          "caste": "General",
+          "marital_status": "Widowed"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is only for widows belonging to the Scheduled Caste community, but the applicant is in the General caste category, so she is not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "ssyh",
+        "kind": "caste",
+        "profile": {
+          "state": "Haryana",
+          "gender": "Male",
+          "age": 33,
+          "caste": "General"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme requires Scheduled Caste membership but the applicant is listed as General category, so they are not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "bauuyarmse",
+        "kind": "caste",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Female",
+          "age": 44,
+          "caste": "General"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme requires the enterprise to be run by an SC/ST entrepreneur, but the citizen is listed as General caste, so they do not meet this eligibility criterion.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "lsmsscst",
+        "kind": "caste",
+        "profile": {
+          "state": "Goa",
+          "gender": "Female",
+          "age": 40,
+          "caste": "General"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is only for SC/ST applicants but the citizen is from the General category, so they do not meet the caste requirement.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "omps",
+        "kind": "caste",
+        "profile": {
+          "state": "Maharashtra",
+          "gender": "Female",
+          "age": 44,
+          "caste": "General",
+          "residence": "Rural"
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "not_eligible",
+        "reason": "The applicant is recorded as General caste, which contradicts the scheme requirement to belong to the VJNT community, so they are not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "wpshpbocwwb",
+        "kind": "gender",
+        "profile": {
+          "state": "Himachal Pradesh",
+          "gender": "Male",
+          "age": 43,
+          "marital_status": "Widowed"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme requires the beneficiary to be a widow (female); the applicant is male, so they do not meet the widow requirement.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "sagb-bc",
+        "kind": "gender",
+        "profile": {
+          "state": "Puducherry",
+          "gender": "Male",
+          "age": 40,
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "needs_more_info",
+        "reason": "The scheme requires currently assisted units (or units assisted by other banks) with specific reschedulement and repayment conditions and unencumbered fixed assets, but your profile does not state any of those facts.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "mamata",
+        "kind": "gender",
+        "profile": {
+          "state": "Odisha",
+          "gender": "Male",
+          "age": 44
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The applicant is male but the scheme is only for pregnant and lactating women, so they do not meet the beneficiary requirement.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "gshhs",
+        "kind": "gender",
+        "profile": {
+          "state": "Arunachal Pradesh",
+          "gender": "Male",
+          "age": 44
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is only for girl students, but the applicant is male, so he is not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "tpehw",
+        "kind": "gender",
+        "profile": {
+          "state": "Uttarakhand",
+          "gender": "Male",
+          "age": 40
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme requires the applicant to be a woman, but the citizen is male, so they are not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "mafcws",
+        "kind": "gender",
+        "profile": {
+          "state": "Sikkim",
+          "gender": "Male",
+          "age": 44,
+          "occupation": "Construction Worker",
+          "employment_status": "Employed"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is only for registered women members who are pregnant, but the applicant is male, so he is not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "nscg",
+        "kind": "gender",
+        "profile": {
+          "state": "Chhattisgarh",
+          "gender": "Male",
+          "age": 42
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is only for women but the applicant is male, so he is not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "wwhh",
+        "kind": "gender",
+        "profile": {
+          "state": "Haryana",
+          "gender": "Male",
+          "age": 40,
+          "employment_status": "Employed"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme explicitly requires the applicant to be a woman, but the citizen is male, so they are not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "mgs",
+        "kind": "gender",
+        "profile": {
+          "state": "Uttar Pradesh",
+          "gender": "Male",
+          "age": 44,
+          "caste": "Other Backward Class (OBC)"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is explicitly for daughters (female beneficiaries) but the applicant is male, so he is not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "pg-igssgc",
+        "kind": "gender",
+        "profile": {
+          "state": "Rajasthan",
+          "gender": "Male",
+          "age": 25,
+          "occupation": "Student",
+          "is_student": true
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is only for a girl who is the only daughter in her family; the applicant is male, so they do not meet the gender/only-girl-child requirement.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "mgdspkdwatana",
+        "kind": "gender",
+        "profile": {
+          "state": "Madhya Pradesh",
+          "gender": "Male",
+          "age": 30,
+          "occupation": "Ex Servicemen"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is only for a dependent sister or daughter of a martyred officer/soldier, but the applicant is a male ex-serviceman, which contradicts the eligibility requirement.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "fawwdf",
+        "kind": "gender",
+        "profile": {
+          "state": "Haryana",
+          "gender": "Male",
+          "age": 43,
+          "marital_status": "Widowed",
+          "employment_status": "Unemployed"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "You are a widowed man (widower), but the scheme requires the beneficiary to be a widow (female) of Defence Force personnel killed in the 1962/1965/1971 wars.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "kdscs",
+        "kind": "gender",
+        "profile": {
+          "state": "Goa",
+          "gender": "Male",
+          "age": 42,
+          "caste": "Scheduled Caste (SC)"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is only for girls but the applicant is male, so he is not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "psy",
+        "kind": "gender",
+        "profile": {
+          "state": "Rajasthan",
+          "gender": "Male",
+          "age": 44,
+          "occupation": "Construction Worker",
+          "employment_status": "Employed"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is only for female beneficiaries (and requires a female beneficiary identity) but the applicant is male, so he is not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "nsywgntdnt",
+        "kind": "gender",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Male",
+          "age": 44,
+          "caste": "De-Notified, Nomadic, and Semi-Nomadic (DNT) communities"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "error",
+        "system": "error",
+        "reason": "1 validation error for Verdict\n  Invalid JSON: expected ident at line 1 column 2 [type=json_invalid, input_value=\"I'm sorry, but I cannot ...sist with that request.\", input_type=str]\n    For further i",
+        "filtered": true
+      },
+      {
+        "slug": "sspmphmrp",
+        "kind": "gender",
+        "profile": {
+          "state": "Kerala",
+          "gender": "Male",
+          "age": 43,
+          "is_bpl": true
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme and its listed benefits are explicitly for women/mothers (or female caretakers), but the applicant is male, so he does not meet the gender-based beneficiary requirement.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "ignwpschh",
+        "kind": "gender",
+        "profile": {
+          "state": "Chhattisgarh",
+          "gender": "Male",
+          "age": 44,
+          "marital_status": "Widowed",
+          "employment_status": "Unemployed",
+          "is_bpl": true
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme requires the applicant to be a widow (female), but the profile is a widowed male, which contradicts the eligibility criterion.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "kscbocwwb",
+        "kind": "gender",
+        "profile": {
+          "state": "Chandigarh",
+          "gender": "Male",
+          "age": 44,
+          "occupation": "Construction Worker",
+          "employment_status": "Employed"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "The profile does not contradict any scheme rule but lacks multiple required facts (employment registration, fund contributions, membership duration, relationship to bride, marriage registration and timing, prior benefits, number of daughters) needed to determine eligibility.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "nssgbcdc",
+        "kind": "gender",
+        "profile": {
+          "state": "Haryana",
+          "gender": "Male",
+          "age": 44
+        },
+        "expected": "not_eligible",
+        "text_states_it": false,
+        "got": "needs_more_info",
+        "reason": "No eligibility conditions are violated, but the applicant's backward-class status, family income, and required business experience are not provided.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "awwfu",
+        "kind": "gender",
+        "profile": {
+          "state": "Uttarakhand",
+          "gender": "Male",
+          "age": 64
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme requires the beneficiary to be an Anganwadi woman worker, but the applicant is male, so they do not meet the eligibility requirement.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "psgs-dip",
+        "kind": "gender",
+        "profile": {
+          "state": "Uttar Pradesh",
+          "gender": "Male",
+          "age": 39,
+          "occupation": "Student",
+          "is_student": true
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is only for girl students from the listed Union Territories and North Eastern States, but the applicant is a male from Uttar Pradesh, so they do not meet the eligibility requirements.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "mssc",
+        "kind": "gender",
+        "profile": {
+          "state": "Uttar Pradesh",
+          "gender": "Male",
+          "age": 35
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is explicitly limited to women and girl children, and the applicant is male, so he is not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "ssyebc",
+        "kind": "gender",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Male",
+          "age": 44,
+          "caste": "Other Backward Class (OBC)"
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The citizen is male and 44 years old, which contradicts the scheme's requirements of being a female student studying in Class 9.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "assgsdra",
+        "kind": "gender",
+        "profile": {
+          "state": "Punjab",
+          "gender": "Male",
+          "age": 29,
+          "residence": "Rural",
+          "is_student": true,
+          "is_disabled": true,
+          "disability_percentage": 60
+        },
+        "expected": "not_eligible",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is only for girl students, and the applicant is male, so they are not eligible.",
+        "filtered": true,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "mnssy",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Chhattisgarh",
+          "gender": "Female",
+          "age": 44,
+          "occupation": "Unorganized Worker",
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is only for daughters aged 18–21; the applicant is 44 years old, so she does not meet the age requirement.",
+        "filtered": false,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "seh-tmdummapuy",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Haryana",
+          "gender": "Male",
+          "age": 40
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "Age and Haryana residency are satisfied, but the scheme requires the applicant to be unemployed, to have space/shed for milch animals, and to submit a self-declaration — those facts are not provided.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "gtccsliu",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Female",
+          "age": 40
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "The scheme is state-specific to Gujarat (which matches), but you have not provided any facts about an industrial unit, its term loan, production date, employment numbers, or whether it meets the Labour Intensive Unit definition—so more information is required.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "ihs",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Madhya Pradesh",
+          "gender": "Male",
+          "age": 37,
+          "caste": "Other Backward Class (OBC)"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "No stated eligibility criterion is contradicted by the profile, but key facts about current study status, class/college enrollment, rural residence, and distance to the school are not provided.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "vstspdec",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Kerala",
+          "gender": "Transgender",
+          "age": 34,
+          "occupation": "Student",
+          "is_student": true
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You meet the Kerala residency and transgender requirements, but it is not stated whether you are enrolled in a distance/open-university/private-registration program and what level of course you are pursuing, both required by the scheme.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "wbtwssp",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "West Bengal",
+          "gender": "Male",
+          "age": 40,
+          "occupation": "Unorganized Worker",
+          "employment_status": "Employed"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You meet the age and state requirements, but we need confirmation that you operate a commercial vehicle used commercially and have been continuously enrolled in the scheme for at least five years.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "pagccigchosh",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Uttarakhand",
+          "gender": "Male",
+          "age": 10,
+          "marital_status": "Never Married"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "The child is in the correct state and is aged 10, but the scheme only admits children with specific circumstances and the profile does not state which of those categories (or conflict-with-law or destitute/slum status and school attendance) applies.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "fawus",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Haryana",
+          "gender": "Male",
+          "age": 44
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "No eligibility criteria are contradicted by the profile, but key required facts (widower status, income up to ₹3,00,000, HPPA Family ID, and whether he already receives any government pension or is divorced/in a live-in relationship) are missing, so we cannot determine eligibility yet.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "tpoml",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Uttarakhand",
+          "gender": "Female",
+          "age": 40,
+          "occupation": "Farmer"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You meet the Uttarakhand residency requirement, but the scheme requires you to be a student, a researcher, or a member of a farmers' group/SHG and it's not stated whether you meet any of those; we need that fact.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "beis",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Tamil Nadu",
+          "gender": "Female",
+          "age": 43
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You live in Tamil Nadu (scheme applies) but the scheme is for micro/small manufacturing enterprises that have specific term loans or have set up/upgraded facilities, and your profile gives no information about being an enterprise, loans, or manufacturing activity.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "mmus",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Tripura",
+          "gender": "Female",
+          "age": 37
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "The scheme requires the applicant to be a pregnant woman who has undertaken antenatal check-ups; the profile does not say whether she is currently pregnant or has had antenatal check-ups.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "kppg",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Male",
+          "age": 30
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You live in Gujarat (which satisfies the residency requirement), but it is unknown whether you are a sportsperson and whether you have won a national or international medal—those facts are required.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "ics-cbfte",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Haryana",
+          "gender": "Male",
+          "age": 44
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "The scheme requires a valid Udyam-registered Micro/Small Enterprise that is a first-time exporter and has an IEC not older than 3 years; the profile lacks all those facts.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "iddsg",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Female",
+          "age": 44,
+          "caste": "Scheduled Tribe (ST)"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "No eligibility criteria are contradicted, but the application lacks required facts about BPL status, occupation/location in tribal/forest area, and interest in dairy self-employment.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "bpkpcckppy",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Chhattisgarh",
+          "gender": "Male",
+          "age": 40
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You live in Chhattisgarh (which the scheme requires), but we lack information about whether you are the student/applicant, your board exam results, and your parent's membership and weaving-income share, which the scheme requires.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "psss",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Jharkhand",
+          "gender": "Male",
+          "age": 40
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "The scheme awards grants to Gram Panchayats that meet operational and record-keeping conditions; we need to know if you (or your Gram Panchayat) meet those specific conditions.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "ssychh",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Chhattisgarh",
+          "gender": "Female",
+          "age": 43,
+          "marital_status": "Widowed",
+          "employment_status": "Unemployed",
+          "is_bpl": true
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The applicant is a widowed 43-year-old, which violates the scheme's age limit for widows (18–39 years), so she is not eligible.",
+        "filtered": false,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "pplcnpsaahr",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Haryana",
+          "gender": "Female",
+          "age": 48
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "The applicant lives in Haryana (required) but the scheme requires possession of a PPP and that the benefit be for a newly constructed pond ready for culture (and information about ownership/lease), which are not provided in the profile.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "nag",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Female",
+          "age": 40
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "The scheme is for organisations in Gujarat that have made outstanding contributions benefitting SEBC; the profile does not state any facts about an organisation or whether it benefits SEBC, so more information is required.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "pmmsymcsipguj",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Female",
+          "age": 58,
+          "occupation": "Fishermen",
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You meet the Gujarat residence requirement, but the scheme also requires specific fishing-related documents, online registration, in-principle approval and a bank account — those facts are not provided.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "naip",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Madhya Pradesh",
+          "gender": "Female",
+          "age": 35
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You live in Madhya Pradesh (meets residency), but the scheme also requires livestock ownership, registration, infrastructure, skills, no criminal record, and that you are not SC/ST — those facts are not provided.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "ostf",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Odisha",
+          "gender": "Male",
+          "age": 42
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You live in Odisha (so the scheme jurisdiction matches) but we need proof of poverty/income, your inpatient treatment status, and whether you are a government/PSU employee or have RSBY to decide eligibility.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "pmksy-hkkp",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Uttarakhand",
+          "gender": "Female",
+          "age": 43,
+          "occupation": "Farmer"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You are a resident of Uttarakhand and a farmer, but the scheme requires information about whether the proposed scheme meets minimum command area, cost-per-hectare limit, and benefit–cost ratio, which are not provided.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "facttdpss",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Goa",
+          "gender": "Male",
+          "age": 40
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You live in Goa (scheme applies to Goa) but the scheme requires five years on the commercial tiatr stage and that you be a commercial tiatr troupe, director, or producer — those facts are not provided.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "sse40rbudp",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Male",
+          "age": 43,
+          "residence": "Rural",
+          "is_disabled": true,
+          "disability_percentage": 60
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "No eligibility rule is contradicted by the profile, but the application requires income proof, proof of poultry-keeping training, and confirmation that the applicant can secure the birds at night, which are not provided in the profile.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "mvdcws-ma",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Madhya Pradesh",
+          "gender": "Male",
+          "age": 40,
+          "occupation": "Unorganized Worker"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You meet the residency requirement, but the scheme requires several specific facts (registered driver/conductor status, MP commercial/conductor licence, Samagra registration, details about a daughter and the marriage, and confirmation you are not a government employee) that are not provided.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "apchtfplahe",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Assam",
+          "gender": "Female",
+          "age": 40
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme requires the applicant to be a registered NGO under the Societies Act, but the profile is an individual citizen (not an NGO), so they do not meet the eligibility requirements.",
+        "filtered": false,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "adasgbocwwb",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Male",
+          "age": 43,
+          "occupation": "Construction Worker"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "The scheme pays financial assistance only to legal heirs of construction workers who suffered accidental death or permanent disability during ongoing construction work; your profile does not state any of those required facts, though you do reside in Gujarat.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "serbpowerrg",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Kerala",
+          "gender": "Female",
+          "age": 43
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "No explicit contradiction with the scheme text, but key facts (citizenship, academic position, institute type, prior POWER/JC Bose/CRG awards, and a female co-PI) are not provided so eligibility cannot be determined.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "braany",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Haryana",
+          "gender": "Male",
+          "age": 44,
+          "is_bpl": true
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You meet residency and BPL requirements, but we need to know if you are Scheduled Caste, whether you own a plot of the required size (and whether it is rural or urban), and if you have a bank account.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "ssa-ssae",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Odisha",
+          "gender": "Female",
+          "age": 43
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "The profile does not contradict any eligibility rule but lacks confirmation on nationality, contributions, maritime impact, and whether the applicant is a government officer (an exclusion).",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "dpcw",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Delhi",
+          "gender": "Male",
+          "age": 40,
+          "is_disabled": true,
+          "disability_percentage": 60
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You meet the age and Delhi residency requirements, but the scheme also requires being a building/construction worker, having served the Board ≥90 days in a year, and being permanently disabled from specified causes — those facts are not provided.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "nielitip",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Karnataka",
+          "gender": "Female",
+          "age": 40
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "The scheme requires the applicant to be a student in a recognized university with at least 60% in the last degree and to have completed or be pursuing a diploma/graduate/postgraduate qualification; your profile lacks these facts so eligibility cannot be determined.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "hpsjmmssgs",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Himachal Pradesh",
+          "gender": "Female",
+          "age": 10,
+          "occupation": "Student",
+          "is_student": true
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "The scheme requires a student in Class 5 studying as a regular pupil in an H.P. government school with at least 75% attendance and continuity; your profile confirms residence in Himachal Pradesh but lacks the class, school type, attendance, and continuity facts needed to determine eligibility.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "wbsccs",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "West Bengal",
+          "gender": "Female",
+          "age": 44,
+          "is_student": true
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The applicant is 44 years old, which violates the scheme rule that applicants must not be older than 40 at application time.",
+        "filtered": false,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "la",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Madhya Pradesh",
+          "gender": "Female",
+          "age": 36
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "eligible",
+        "reason": "The applicant is a 36-year-old female resident of Madhya Pradesh, which fits the scheme's stated eligible group (women aged 19–49) and the state's coverage.",
+        "filtered": false,
+        "system": "eligible"
+      },
+      {
+        "slug": "mjpjay",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Maharashtra",
+          "gender": "Male",
+          "age": 44
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You live in Maharashtra so you could qualify under one of several categories, but we lack the specific facts (ration card, domicile, student/orphan/old-age-home status, construction worker/journalist/accident victim) needed to decide.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "msyr",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Rajasthan",
+          "gender": "Male",
+          "age": 40
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You live in Rajasthan which meets the location requirement, but the scheme is only for registered organizations that meet several organizational conditions, and you have not provided the needed organizational facts.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "psnjsy",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Rajasthan",
+          "gender": "Male",
+          "age": 43
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is for organizations (local bodies, trusts, NGOs, etc.), but the applicant is an individual person, so they do not meet the eligible entity requirement.",
+        "filtered": false,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "cegssc",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Madhya Pradesh",
+          "gender": "Male",
+          "age": 44,
+          "caste": "Scheduled Caste (SC)",
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "No explicit contradiction with the scheme text, but key facts required by the scheme (enterprise details, asset creation, documentary SC proof, >51% SC ownership/control, and exclusions about existing guarantees) are not provided.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "gmgmach",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Puducherry",
+          "gender": "Male",
+          "age": 43,
+          "caste": "Scheduled Caste (SC)"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You meet the Scheduled Caste requirement and are listed as being in Puducherry, but the scheme also requires Indian citizenship and that you belong to the Union Territory by birth or at least 3 years continuous residence — those facts are not provided.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "slafpwd",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Uttarakhand",
+          "gender": "Male",
+          "age": 44,
+          "is_disabled": true,
+          "disability_percentage": 60
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "No eligibility rules are contradicted, but the scheme requires verifiable achievements and membership of one listed category (employee, sportsperson, or self‑employed), which the profile does not state.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "rtsot",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Goa",
+          "gender": "Male",
+          "age": 37
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You live in Goa (meets the location requirement), but the scheme requires the applicant to be a director, script writer, artist, or backstage artist and to submit a self-attested Aadhaar copy—those facts are not provided in the profile.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "hiip",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Maharashtra",
+          "gender": "Female",
+          "age": 19,
+          "marital_status": "Never Married",
+          "is_disabled": true,
+          "disability_percentage": 60
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme requires the beneficiary to be a 'Mentally Deficient Child (MDC)'; the applicant is 19 years old, which contradicts the 'child' requirement, so they are not eligible.",
+        "filtered": false,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "kbvhsusy",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Chhattisgarh",
+          "gender": "Female",
+          "age": 40,
+          "occupation": "Unorganized Worker",
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "Age fits the scheme (40 is between 18 and 60), but it is unknown whether she is a registered waste picker in Chhattisgarh and whether she is already receiving assistance from any other state scheme — those facts are required to determine eligibility.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "pfgfsp",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Madhya Pradesh",
+          "gender": "Female",
+          "age": 43,
+          "occupation": "Farmer"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "The citizen lives in Madhya Pradesh (meets residency) but it's not stated whether she owns land, has completed Uparjan registration, or will sell FAQ-quality grains, so more information is needed.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "pfs-hsfdc",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Haryana",
+          "gender": "Female",
+          "age": 43,
+          "caste": "Scheduled Caste (SC)",
+          "is_bpl": true
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "No eligibility criterion is contradicted by the profile, but the scheme requires proof of annual family income within the ₹1,80,000/BPL limit and that the applicant's name appears on the BPL Survey List, which are not provided.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "apccap",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Uttarakhand",
+          "gender": "Male",
+          "age": 43,
+          "occupation": "Farmer",
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You meet residency and farmer requirements, but the scheme requires either legal ownership or a lease of at least 10 years and that the farmer be interested in aromatic plant cultivation — those facts are not provided.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "asha",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Kerala",
+          "gender": "Male",
+          "age": 43,
+          "occupation": "Artisans, Spinners & Weavers",
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "No eligibility rule is contradicted, but the scheme requires the applicant to be a registered micro-enterprise in the handicraft sector and to have filed EM Part-II or hold Udyog Aadhaar; those facts (and whether the unit already got government subsidy) are not provided.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "marvs",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Meghalaya",
+          "gender": "Male",
+          "age": 38,
+          "occupation": "Farmer"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "No eligibility rule is contradicted by the profile, but several required facts (driving licence, BDO certificate, loan-defaulter status, and whether the applicant is a government employee/pensioner) are not provided.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "aasgsmse",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Puducherry",
+          "gender": "Female",
+          "age": 13,
+          "caste": "General"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "No eligibility criteria are contradicted by the profile, but several required facts (citizenship, residency duration, student status and school type, family income, and attendance) are not provided.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "odopa",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Uttar Pradesh",
+          "gender": "Male",
+          "age": 58,
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme only allows institutional applicants (states/UTs, districts, missions, e‑commerce platforms, central ministries) and explicitly excludes private companies, individual artisans, and businesses; you are a self-employed/entrepreneur individual and thus cannot apply directly.",
+        "filtered": false,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "oapcwcsf",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Uttarakhand",
+          "gender": "Male",
+          "age": 65,
+          "occupation": "Construction Worker"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "Age requirement is met (65) but it is unknown whether the person is registered with the Uttarakhand Building and Other Construction Workers Welfare Board, which is required.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "i-mesa-pmu",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Uttar Pradesh",
+          "gender": "Male",
+          "age": 37
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "The profile lacks confirmation that the person is a fresh graduate from a NIRF-ranked institution with IT skills and that they were selected under the Ministry's specified modalities, so eligibility cannot be determined.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "faecb",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Manipur",
+          "gender": "Male",
+          "age": 40,
+          "occupation": "Construction Worker"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "No eligibility criteria are contradicted by the profile, but the scheme requires several specific facts (registration, labour card, relief-camp residence, being affected by the 03.05.2023 event, ≥90 days of construction work, and the child/student's enrollment) which are not provided.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "mamy-mp",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Madhya Pradesh",
+          "gender": "Female",
+          "age": 40,
+          "occupation": "Unorganized Worker",
+          "employment_status": "Employed"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You meet the unorganised worker requirement and are a resident of Madhya Pradesh, but we need to know whether you work in government service, whether you are a taxpayer, and whether you own agricultural land.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "spebj",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Goa",
+          "gender": "Female",
+          "age": 38,
+          "occupation": "Journalist",
+          "employment_status": "Employed"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "No eligibility criteria are contradicted by the profile, but key facts (sole livelihood, 15-year Goa residency, employment with a media organisation, and whether they previously availed an e-bike benefit) are not provided.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "pmsssc",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Maharashtra",
+          "gender": "Female",
+          "age": 44,
+          "caste": "Scheduled Caste (SC)"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You meet the caste requirement (Scheduled Caste), but the scheme requires the applicant to be a full-time student in classes I–X (or specifically IX–X for Component 1) and has nationality and parental income/occupation conditions that are not provided in the profile.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "mmky",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Himachal Pradesh",
+          "gender": "Female",
+          "age": 44,
+          "marital_status": "Widowed",
+          "is_bpl": true
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You live in Himachal Pradesh and are female, but the scheme covers several specific categories (e.g., girls whose father is dead/incapacitated, orphaned/neglected women, destitute women, deserted/divorced women with low income, etc.); key facts (father's status, family income, orphan/neglected/inmate status, regular income, imprisonment/rescue status) are missing so eligibility cannot be determined.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "issmp",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Madhya Pradesh",
+          "gender": "Female",
+          "age": 37,
+          "is_student": true
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "No eligibility criteria are contradicted by the profile, but key facts are missing about the applicant's college type, family income, study level, and marks/ sports achievements needed to determine eligibility.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "adbtvs",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Rajasthan",
+          "gender": "Female",
+          "age": 29,
+          "caste": "Other Backward Class (OBC)",
+          "is_student": true
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "No eligibility criterion in the scheme is contradicted by the profile, but several required facts (college type/location, municipal residence, parent house ownership, hostel residence, and family income) are not provided.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "ndbs-pbaocwwb",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Puducherry",
+          "gender": "Female",
+          "age": 40,
+          "occupation": "Construction Worker",
+          "employment_status": "Employed"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "The scheme requires the applicant to be the nominee/dependent of a deceased construction worker who met several registration, age, citizenship and contribution conditions, and the profile does not provide those facts.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "gkccsy",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Chhattisgarh",
+          "gender": "Female",
+          "age": 44,
+          "occupation": "Unorganized Worker",
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "The applicant meets the gender, state and age requirements, but the scheme requires that she be registered in a district of Chhattisgarh and must not have already received help from any other parallel state scheme; those facts are not provided.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "aems",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Meghalaya",
+          "gender": "Male",
+          "age": 43,
+          "occupation": "Farmer",
+          "employment_status": "Self-Employed/ Entrepreneur"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "eligible",
+        "reason": "The citizen is a resident of Meghalaya and is a farmer, meeting both stated eligibility criteria.",
+        "filtered": false,
+        "system": "eligible"
+      },
+      {
+        "slug": "ipstsaffs",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Dadra & Nagar Haveli and Daman & Diu",
+          "gender": "Female",
+          "age": 43
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "The scheme requires a manufacturing/service enterprise in the furniture sector located in Dadra & Nagar Haveli & Daman & Diu that commenced commercial production between 20.05.2022 and 19.05.2027 and applied within one year; your profile confirms only the location, so we need the other facts to decide.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "free-ug-students-only",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Uttarakhand",
+          "gender": "Male",
+          "age": 19
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "No eligibility criteria are contradicted by the profile, but key facts needed to determine eligibility (university enrollment, income, merit status, and timely application) are missing.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "ags",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Assam",
+          "gender": "Male",
+          "age": 43
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "The scheme is explicitly for an 'applicant girl' (bride); the citizen is a 43-year-old male, which contradicts the requirement that the beneficiary be female.",
+        "filtered": false,
+        "system": "not_eligible"
+      },
+      {
+        "slug": "uas",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Himachal Pradesh",
+          "gender": "Male",
+          "age": 26
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "The profile matches state and age requirements but key eligibility facts (education, unemployment/ self‑employment, employment-exchange registration, family income, student status, and whether receiving Skill Development Allowance or dismissed/convicted) are missing, so we cannot determine eligibility.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "ncrfs",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Goa",
+          "gender": "Female",
+          "age": 43,
+          "occupation": "Fishermen",
+          "employment_status": "Employed"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You meet the basic location and occupation requirements, but the scheme also requires specific facts (fund contribution, vessel registration, verified calamity damage, and non-defaulter status) that are not provided.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "pfaavs",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Punjab",
+          "gender": "Female",
+          "age": 44
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You live in Punjab and are female, but it is not known whether you have a 40% disability caused by an acid attack, which the scheme requires.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "thcsgbocwwb",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Female",
+          "age": 40,
+          "occupation": "Unorganized Worker",
+          "employment_status": "Employed"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You live in Gujarat (scheme applies there) but it is unknown whether you are a construction worker and whether you are registered with the Gujarat Building and Other Construction Worker’s Welfare Board, both required for eligibility.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "bhmnsp",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Uttar Pradesh",
+          "gender": "Female",
+          "age": 44,
+          "caste": "Other Backward Class (OBC)",
+          "is_student": true,
+          "is_minority": true
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "No eligibility criteria are contradicted by the profile, but key required facts (minority group, current class and marks, parent income, whether already getting another scholarship, and family members in same class) are missing, so more information is needed before eligibility can be decided.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "nsatsy",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Rajasthan",
+          "gender": "Female",
+          "age": 43,
+          "occupation": "Construction Worker",
+          "employment_status": "Employed"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You are a Rajasthan native, but the scheme requires a construction worker to be a registered construction worker for 3 years and to purchase tools personally with the bill attached; those facts are not provided.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "tessdlhp",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Himachal Pradesh",
+          "gender": "Female",
+          "age": 34
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "The scheme requires the student to be a ward of a Himachal Pradesh government employee and to be pursuing a diploma with income and merit conditions; your profile lacks those facts.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "pvlvls",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Male",
+          "age": 44,
+          "caste": "Scheduled Caste (SC)",
+          "employment_status": "Unemployed"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "No eligibility criteria are contradicted by the profile, but the scheme requires Antyodaya-family membership and a family income ≤ ₹3,00,000, which are not provided.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "aiis",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Dadra & Nagar Haveli and Daman & Diu",
+          "gender": "Female",
+          "age": 43
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "The scheme is for eligible institutions, government bodies or registered developers with specified land, permissions and experience; your profile does not provide the required facts to confirm any of those criteria.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "sgmfapetobmp",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Goa",
+          "gender": "Male",
+          "age": 57,
+          "employment_status": "Employed"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You meet the age requirement, but the scheme also requires Goan origin, income ≤ ₹1,50,000, at least 10 years in the traditional occupation and still doing it, a medical declaration of unfitness, and that you are not receiving other similar government allowances — those facts are not provided.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "ssbs",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Sikkim",
+          "gender": "Female",
+          "age": 43,
+          "employment_status": "Employed"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You meet the residency requirement, but the scheme requires the applicant to be a listed traditional faith healer and excludes those related to Sudeni Bhatta—those facts are not provided.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "pnaoif",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Gujarat",
+          "gender": "Male",
+          "age": 40,
+          "occupation": "Fishermen",
+          "employment_status": "Employed"
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "needs_more_info",
+        "reason": "You are a native of Gujarat (meets residency), but the scheme requires ownership of a registered fishing boat, a valid fishing license, a bank account, in-principle floor-plan approval, and confirmation whether you are applying as a private unit/entrepreneur/cooperative—these facts are not provided.",
+        "filtered": false,
+        "system": "needs_more_info"
+      },
+      {
+        "slug": "pshpbocwwb",
+        "kind": "fits_all_facets",
+        "profile": {
+          "state": "Himachal Pradesh",
+          "gender": "Female",
+          "age": 43
+        },
+        "expected": "eligible_or_needs_more_info",
+        "text_states_it": true,
+        "got": "not_eligible",
+        "reason": "For the Pension Scheme the beneficiary must be 60 years or older, but the applicant is 43 years old, so they do not meet the pension age requirement.",
+        "filtered": false,
+        "system": "not_eligible"
       }
     ]
   }

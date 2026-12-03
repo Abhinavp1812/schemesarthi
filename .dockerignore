@@ -1,0 +1,8 @@
+venv/
+.env
+__pycache__/
+.pytest_cache/
+data/*.txt
+data/*.db-wal
+data/*.db-shm
+eval/results.json

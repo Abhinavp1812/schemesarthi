@@ -1,42 +1,17 @@
-# Hugging Face Spaces (Docker SDK) expects the app on port 7860.
-FROM python:3.11-slim
+# Hugging Face Spaces (Docker SDK). Small image: no PyTorch, because embeddings
+# come from Azure - the only heavy thing shipped is data/schemes.db (~95 MB).
+FROM python:3.13-slim
 
-ENV PYTHONUNBUFFERED=1 \
-    PYTHONDONTWRITEBYTECODE=1 \
-    # Spaces runs as a non-root user without a writable /root, so every cache
-    # that would default there has to be redirected or the build fails late.
-    HF_HOME=/app/.cache/huggingface \
-    SENTENCE_TRANSFORMERS_HOME=/app/.cache/huggingface \
-    SCHEMESARTHI_DATA=/app/data
-
+ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-        build-essential curl \
-    && rm -rf /var/lib/apt/lists/*
-
 COPY requirements.txt .
-# CPU-only torch: the GPU wheels are ~2.5 GB and this never needs one.
-RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu \
-    && pip install --no-cache-dir -r requirements.txt
+RUN pip install --upgrade pip && pip install -r requirements.txt
 
-COPY app ./app
-COPY eval ./eval
-COPY main.py ./
-
-# Bake the embedding model into the image. Downloading it on first request
-# would make the first user wait ~45s and would fail entirely on a Space with
-# no outbound access at runtime.
-RUN python -c "from sentence_transformers import SentenceTransformer; \
-    SentenceTransformer('BAAI/bge-small-en-v1.5', device='cpu')"
-
-RUN mkdir -p /app/data && chmod -R 777 /app/data /app/.cache
-
-COPY docker-entrypoint.sh /app/
-RUN chmod +x /app/docker-entrypoint.sh
+# Spaces run the container as uid 1000. SQLite writes a -wal file next to the
+# database even when only reading, so the app folder must belong to that user.
+COPY --chown=1000:1000 . .
+USER 1000
 
 EXPOSE 7860
-HEALTHCHECK --interval=60s --timeout=10s --start-period=90s \
-    CMD curl -fsS http://localhost:7860/health || exit 1
-
-ENTRYPOINT ["/app/docker-entrypoint.sh"]
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "7860", "--proxy-headers", "--forwarded-allow-ips", "*"]

@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SchemeSarthi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f7f3ea; --card: #fffdf8; --ink: #1b2a24; --soft: #5d6b64; --faint: #8b958f;
+    --line: #e6dfcf; --green: #1e6b4f; --green-bg: #e3f1e9; --amber: #a0620a; --amber-bg: #fbefd6;
+    --red: #9a3b32; --red-bg: #f6e3df; --marigold: #e8a33b; --user: #1e6b4f;
+    --shadow: 0 1px 2px rgba(40, 30, 10, .05), 0 6px 24px rgba(40, 30, 10, .06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #121714; --card: #1a201c; --ink: #ece7dc; --soft: #a5ada8; --faint: #77807b;
+      --line: #2a332e; --green: #74c9a3; --green-bg: #1b3227; --amber: #e9b45b; --amber-bg: #33291a;
+      --red: #e7978d; --red-bg: #3a2420; --marigold: #e8a33b; --user: #2a7a5b;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 24px rgba(0, 0, 0, .25);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); }
+  body { font: 17px/1.6 "Mukta", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: var(--green); text-underline-offset: 3px; }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 0 16px; min-height: 100vh;
+          display: flex; flex-direction: column; }
+
+  /* top bar */
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 18px 0;
+         position: sticky; top: 0; background: var(--paper); z-index: 5; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .01em; }
+  .mark { width: 30px; height: 30px; border-radius: 9px; background: var(--green); position: relative; }
+  .mark::after { content: ""; position: absolute; inset: 8px; border-radius: 50%;
+                 border: 2.5px solid var(--marigold); border-right-color: transparent; }
+  .ghost { border: 1px solid var(--line); background: transparent; color: var(--soft);
+           border-radius: 999px; padding: 6px 14px; font: inherit; font-size: .88rem; cursor: pointer; }
+  .ghost:hover { color: var(--ink); border-color: var(--soft); }
+
+  /* hero */
+  .hero { padding: 6vh 0 28px; }
+  .eyebrow { color: var(--green); font-weight: 600; font-size: .9rem; letter-spacing: .08em;
+             text-transform: uppercase; }
+  h1 { font-family: "Fraunces", Georgia, serif; font-weight: 650; font-size: clamp(2.1rem, 6vw, 3.4rem);
+       line-height: 1.08; letter-spacing: -.02em; margin: 10px 0 14px; }
+  h1 em { font-style: normal; color: var(--green); }
+  .lede { color: var(--soft); font-size: 1.1rem; max-width: 34em; margin: 0; }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 26px 0 30px; padding: 16px 0;
+           border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .stat b { display: block; font-family: "Fraunces", serif; font-size: 1.5rem; line-height: 1.1; }
+  .stat span { color: var(--soft); font-size: .88rem; }
+  .try { color: var(--faint); font-size: .88rem; margin-bottom: 10px; }
+  .examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .example { text-align: left; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+             border-radius: 14px; padding: 14px 16px; font: inherit; font-size: .98rem; cursor: pointer;
+             box-shadow: var(--shadow); transition: transform .15s, border-color .15s; }
+  .example:hover { transform: translateY(-2px); border-color: var(--green); }
+  .example small { display: block; color: var(--faint); font-size: .8rem; margin-top: 4px; }
+
+  /* conversation */
+  #log { flex: 1; display: flex; flex-direction: column; gap: 18px; padding: 8px 0 24px; }
+  .user { align-self: flex-end; max-width: 85%; background: var(--user); color: #fff;
+          padding: 10px 16px; border-radius: 18px 18px 4px 18px; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .turn { align-self: stretch; display: flex; flex-direction: column; gap: 12px; }
+
+  .profile { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: .82rem; padding: 3px 11px; border-radius: 999px; background: var(--green-bg);
+          color: var(--green); white-space: nowrap; animation: pop .3s ease both; }
+  .chip i { font-style: normal; opacity: .7; }
+
+  /* live pipeline */
+  .steps { list-style: none; margin: 0; padding: 14px 16px; background: var(--card);
+           border: 1px solid var(--line); border-radius: 16px; display: grid; gap: 8px; }
+  .steps li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start;
+              color: var(--faint); font-size: .95rem; transition: color .2s; }
+  .steps li.on, .steps li.done { color: var(--ink); }
+  .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); margin-top: 2px;
+         display: grid; place-items: center; }
+  li.on .dot { border-color: var(--marigold); border-top-color: transparent; animation: spin .8s linear infinite; }
+  li.done .dot { border-color: var(--green); background: var(--green); }
+  li.done .dot::after { content: ""; width: 8px; height: 4px; border: 2px solid #fff; border-top: 0;
+                        border-right: 0; transform: rotate(-45deg) translate(1px, -1px); }
+  .steps small { display: block; color: var(--soft); font-size: .84rem; }
+  .steps.collapsed { display: none; }
+
+  .answer { background: var(--card); border: 1px solid var(--line); border-radius: 4px 18px 18px 18px;
+            padding: 16px 18px; box-shadow: var(--shadow); white-space: pre-wrap; overflow-wrap: anywhere;
+            animation: rise .35s ease both; }
+
+  /* verdict cards */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px;
+          display: flex; flex-direction: column; gap: 6px; animation: rise .35s ease both; }
+  .badge { align-self: flex-start; font-size: .75rem; font-weight: 700; letter-spacing: .04em;
+           text-transform: uppercase; padding: 2px 9px; border-radius: 6px; }
+  .eligible .badge { background: var(--green-bg); color: var(--green); }
+  .needs_more_info .badge { background: var(--amber-bg); color: var(--amber); }
+  .not_eligible .badge { background: var(--red-bg); color: var(--red); }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge.asked { background: transparent; color: var(--soft); border: 1px solid var(--line); }
+  .card.eligible { border-color: color-mix(in srgb, var(--green) 45%, var(--line)); }
+  .card h3 { margin: 0; font-size: 1rem; line-height: 1.35; font-weight: 600; }
+  .card h3 a { color: var(--ink); text-decoration: none; }
+  .card h3 a:hover { color: var(--green); text-decoration: underline; }
+  .card p { margin: 0; color: var(--soft); font-size: .9rem; line-height: 1.45; }
+  .needs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+  .needs span { font-size: .78rem; background: var(--amber-bg); color: var(--amber); border-radius: 6px;
+                padding: 1px 7px; }
+  details.why { font-size: .92rem; color: var(--soft); }
+  details.why summary { cursor: pointer; padding: 4px 0; }
+  details.why .cards { margin-top: 8px; }
+
+  .note { color: var(--faint); font-size: .8rem; }
+
+  /* follow-up questions: tap to answer */
+  .ask { border: 1px solid color-mix(in srgb, var(--marigold) 55%, var(--line)); background: var(--card);
+         border-radius: 16px; padding: 14px 16px; display: grid; gap: 14px; animation: rise .35s ease both; }
+  .ask-head { font-weight: 600; display: flex; gap: 8px; align-items: center; }
+  .ask-head::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--marigold); flex: none; }
+  .q { display: grid; gap: 6px; }
+  .q-text { font-size: .98rem; }
+  .q-why { color: var(--faint); font-size: .78rem; margin-top: -4px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .opt { font: inherit; font-size: .88rem; padding: 5px 13px; border-radius: 999px; cursor: pointer;
+         border: 1px solid var(--line); background: transparent; color: var(--ink); transition: all .15s; }
+  .opt:hover { border-color: var(--green); }
+  .opt[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; }
+  .free { font: inherit; font-size: .88rem; padding: 5px 12px; border-radius: 999px; min-width: 0; flex: 1 1 120px;
+          border: 1px dashed var(--line); background: transparent; color: var(--ink); outline: 0; }
+  .free:focus { border-style: solid; border-color: var(--green); }
+  .send-ans { justify-self: start; font: inherit; font-weight: 600; font-size: .9rem; padding: 8px 18px;
+              border-radius: 12px; border: 0; background: var(--green); color: #fff; cursor: pointer; }
+  .send-ans:disabled { opacity: .4; cursor: default; }
+  .ask.used { opacity: .55; }
+  .ask.used .send-ans { display: none; }
+
+  /* composer */
+  form { position: sticky; bottom: 0; background: linear-gradient(transparent, var(--paper) 22%);
+         padding: 20px 0 16px; }
+  .box { display: flex; align-items: flex-end; gap: 8px; background: var(--card); border: 1px solid var(--line);
+         border-radius: 18px; padding: 8px; box-shadow: var(--shadow); }
+  .box:focus-within { border-color: var(--green); }
+  textarea { flex: 1; resize: none; border: 0; outline: 0; background: transparent; color: var(--ink);
+             font: inherit; padding: 8px 10px; max-height: 160px; }
+  .icon { width: 42px; height: 42px; flex: none; border-radius: 12px; border: 0; cursor: pointer;
+          display: grid; place-items: center; }
+  #mic { background: transparent; color: var(--soft); }
+  #mic.live { background: var(--red-bg); color: var(--red); animation: pulse 1.2s ease infinite; }
+  #send { background: var(--green); color: #fff; }
+  #send:disabled { opacity: .45; cursor: wait; }
+  .foot { text-align: center; color: var(--faint); font-size: .78rem; margin-top: 8px; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes pop { from { opacity: 0; transform: scale(.9); } }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 6px var(--red-bg); } }
+  @media (max-width: 520px) { body { font-size: 16px; } .hero { padding-top: 3vh; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><span class="mark"></span> SchemeSarthi</div>
+    <button class="ghost" id="reset" hidden>New conversation</button>
+  </div>
+
+  <section class="hero" id="hero">
+    <div class="eyebrow">Sarkari yojana, aapke liye</div>
+    <h1>Find the government schemes <em>you can actually claim.</em></h1>
+    <p class="lede">Tell me about yourself in Hindi, English or Hinglish. I check you against the
+      official eligibility rules of every scheme, and tell you yes, no or "need one more detail", with the reason.</p>
+    <div class="stats">
+      <div class="stat"><b>4,771</b><span>schemes on myScheme</span></div>
+      <div class="stat"><b>36</b><span>states &amp; UTs + central</span></div>
+      <div class="stat"><b>1 by 1</b><span>each scheme checked separately</span></div>
+    </div>
+    <div class="try">Try one, or type your own:</div>
+    <div class="examples">
+      <button class="example">meri beti 19 saal ki hai, UP mein rehti hai, college ke liye scholarship chahiye<small>Hinglish · student</small></button>
+      <button class="example">I am a 62 year old widow in Bihar and need a pension<small>English · senior</small></button>
+      <button class="example">हरियाणा का किसान हूँ, ट्रैक्टर के लिए लोन चाहिए<small>हिंदी · farmer</small></button>
+    </div>
+  </section>
+
+  <div id="log"></div>
+
+  <form id="f">
+    <div class="box">
+      <button type="button" class="icon" id="mic" title="Speak (Hindi / English)" hidden>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </button>
+      <textarea id="q" rows="1" placeholder="Apne baare mein batao… (age, state, kya chahiye)"></textarea>
+      <button class="icon" id="send" title="Send">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+    <div class="foot">Based on criteria published on myscheme.gov.in. The department makes the final decision.</div>
+  </form>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const log = $("#log"), q = $("#q"), form = $("#f"), send = $("#send");
+let session = null;
+
+const LABELS = { age: "age", gender: "gender", state: "state", caste: "category", annual_income: "income",
+  occupation: "work", residence: "area", marital_status: "marital", employment_status: "employment",
+  is_student: "student", is_bpl: "BPL", is_minority: "minority", is_disabled: "disability",
+  disability_percentage: "disability %", is_government_employee: "govt employee", education_level: "studying" };
+const STATUS = { eligible: "Eligible", needs_more_info: "Maybe", not_eligible: "Not eligible" };
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const md = s => esc(s)
+  .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+  // fallback if the model wrote "Name (https://...)": keep the name, turn the url into a small link
+  .replace(/\s?\((https?:\/\/[^)\s]+)\)/g, ' <a href="$1" target="_blank" rel="noopener">↗</a>')
+  .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const scroll = e => e.scrollIntoView({ behavior: "smooth", block: "end" });
+
+function chips(profile) {
+  const facts = Object.entries(profile || {}).filter(([k, v]) => v !== null && k in LABELS);
+  const other = (profile?.other_facts || []).map(f => `<span class="chip">${esc(f)}</span>`);
+  return facts.map(([k, v]) => `<span class="chip"><i>${LABELS[k]}:</i> ${esc(v === true ? "yes" : v === false ? "no" : v)}</span>`).join("") + other.join("");
+}
+
+function card(v) {
+  const needs = v.status === "needs_more_info" && v.missing_info?.length
+    ? `<div class="needs">${v.missing_info.slice(0, 3).map(m => `<span>${esc(m.length > 60 ? m.slice(0, 57) + "…" : m)}</span>`).join("")}</div>` : "";
+  const asked = v.asked_about ? `<span class="badge asked">You asked about this</span>` : "";
+  return `<div class="card ${esc(v.status)}"><div class="badges"><span class="badge">${STATUS[v.status] || v.status}</span>${asked}</div>
+    <h3><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.name)}</a></h3>
+    <p>${esc(v.reason)}</p>${needs}</div>`;
+}
+
+// Follow-up questions as tap-to-answer cards. The server picked them as the facts that
+// settle the most "maybe" schemes; answering re-checks those same schemes.
+function questionBlock(intro, questions) {
+  const box = el("div", "ask");
+  const decides = n => !n?.length ? "" :
+    `<div class="q-why">decides ${n.length === 1 ? esc(n[0]) : n.length + " schemes"}</div>`;
+  box.innerHTML = (intro ? `<div class="ask-head">${esc(intro)}</div>` : "") +
+    questions.map((x, i) => `<div class="q" data-i="${i}">
+      <div class="q-text">${esc(x.question)}</div>${decides(x.settles_names)}
+      <div class="opts">${x.options.map(o => `<button type="button" class="opt" aria-pressed="false">${esc(o)}</button>`).join("")}
+        <input class="free" placeholder="${x.options.length ? "or type…" : "type your answer…"}"></div>
+    </div>`).join("") + `<button type="button" class="send-ans" disabled>Send answers</button>`;
+  const answers = {}, go = box.querySelector(".send-ans");
+  const refresh = () => { go.disabled = !Object.values(answers).some(Boolean); };
+  box.querySelectorAll(".q").forEach(qe => {
+    const i = qe.dataset.i, opts = qe.querySelectorAll(".opt"), free = qe.querySelector(".free");
+    opts.forEach(b => b.addEventListener("click", () => {
+      const on = b.getAttribute("aria-pressed") !== "true";
+      opts.forEach(o => o.setAttribute("aria-pressed", "false"));
+      b.setAttribute("aria-pressed", String(on)); free.value = "";
+      answers[i] = on ? b.textContent : ""; refresh();
+    }));
+    free.addEventListener("input", () => { opts.forEach(o => o.setAttribute("aria-pressed", "false")); answers[i] = free.value.trim(); refresh(); });
+    free.addEventListener("keydown", e => { if (e.key === "Enter" && !go.disabled) go.click(); });
+  });
+  go.addEventListener("click", () => {
+    if (send.disabled) return;
+    const text = questions.map((x, i) => answers[i] ? `${x.question} ${answers[i]}` : "").filter(Boolean).join("\n");
+    ask(text, true);
+  });
+  return box;
+}
+
+function newTurn() {
+  const turn = el("div", "turn");
+  const profile = el("div", "profile");
+  const steps = el("ol", "steps", `
+    <li class="on" data-s="understood"><span class="dot"></span><div>Understanding your message<small></small></div></li>
+    <li data-s="searched"><span class="dot"></span><div>Filtering 4,771 schemes by your profile<small></small></div></li>
+    <li data-s="assessed"><span class="dot"></span><div>Checking eligibility, one scheme at a time<small></small></div></li>
+    <li data-s="answer"><span class="dot"></span><div>Writing your answer<small></small></div></li>`);
+  turn.append(profile, steps);
+  log.appendChild(turn);
+  return { turn, profile, steps };
+}
+
+function advance(steps, name, detail) {
+  const items = [...steps.querySelectorAll("li")];
+  const i = items.findIndex(li => li.dataset.s === name);
+  items.forEach((li, j) => li.className = j <= i ? "done" : j === i + 1 ? "on" : "");
+  if (detail) items[i].querySelector("small").innerHTML = detail;
+}
+
+async function ask(text, isReply = false) {
+  // Older question cards are settled once anything new is sent.
+  document.querySelectorAll(".ask:not(.used)").forEach(b => {
+    b.classList.add("used"); b.querySelectorAll("button, input").forEach(x => x.disabled = true); });
+  $("#hero")?.remove();
+  $("#reset").hidden = false;
+  log.appendChild(el("div", "user", esc(text)));
+  const t = newTurn(); scroll(t.turn);
+  send.disabled = true;
+
+  try {
+    const r = await fetch("/chat/stream", { method: "POST", headers: { "content-type": "application/json" },
+                                            body: JSON.stringify({ message: text, session_id: session, is_reply: isReply }) });
+    if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.detail || "Something went wrong."); }
+    const reader = r.body.getReader(), dec = new TextDecoder();
+    let buf = "", result = null;
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let cut;
+      while ((cut = buf.indexOf("\n\n")) >= 0) {
+        const line = buf.slice(0, cut).replace(/^data: /, ""); buf = buf.slice(cut + 2);
+        if (!line.trim()) continue;
+        const ev = JSON.parse(line);
+        if (ev.type === "step" && ev.step === "understood") {
+          t.profile.innerHTML = chips(ev.profile);
+          advance(t.steps, "understood", ev.query ? `searching for “${esc(ev.query)}”` : "");
+        } else if (ev.step === "route" && ev.route !== "retrieve") {
+          // Not searching this turn: replace the pipeline with one honest line.
+          t.steps.innerHTML = `<li class="done"><span class="dot"></span><div>Understood your message</div></li>
+            <li class="on"><span class="dot"></span><div>${ev.route === "ask_user"
+              ? "Asking a quick question, so I only show schemes you can actually get"
+              : "Replying"}</div></li>`;
+        } else if (ev.step === "searched") {
+          advance(t.steps, "searched", `<b>${ev.pool_size?.toLocaleString()}</b> schemes fit your profile · checking: ${esc(ev.checking.slice(0, 3).join(", "))}${ev.checking.length > 3 ? "…" : ""}`);
+        } else if (ev.step === "assessed") {
+          advance(t.steps, "assessed", `${ev.count} schemes judged against their official rules`);
+        } else if (ev.type === "result") { result = ev; }
+        else if (ev.type === "error") { throw new Error(ev.detail); }
+      }
+    }
+    if (!result) throw new Error("No answer came back. Please try again.");
+    session = result.session_id;
+    if (t.steps.querySelector('[data-s="answer"]')) advance(t.steps, "answer");
+    t.profile.innerHTML = chips(result.profile);
+    // Asked a follow-up question instead of searching: the pipeline isn't relevant.
+    if (!result.verdicts.length) t.steps.classList.add("collapsed");
+    else setTimeout(() => t.steps.classList.add("collapsed"), 900);
+
+    t.turn.appendChild(el("div", "answer", md(result.answer)));
+    if (result.questions?.length) t.turn.appendChild(questionBlock(result.questions_intro, result.questions));
+    // The scheme they asked about stays on top even when the answer is "no".
+    const good = result.verdicts.filter(v => v.status !== "not_eligible" || v.asked_about);
+    const bad = result.verdicts.filter(v => v.status === "not_eligible" && !v.asked_about);
+    if (good.length) t.turn.appendChild(el("div", "cards", good.map(card).join("")));
+    if (bad.length) {
+      const d = el("details", "why", `<summary>Why not these ${bad.length}?</summary><div class="cards">${bad.map(card).join("")}</div>`);
+      t.turn.appendChild(d);
+    }
+    if (result.pool_size) t.turn.appendChild(el("div", "note",
+      `${result.pool_size.toLocaleString()} of 4,771 schemes passed your profile filter; the top ${result.verdicts.length} were checked one by one.`));
+    scroll(t.turn);
+  } catch (e) {
+    t.steps.classList.add("collapsed");
+    t.turn.appendChild(el("div", "answer", esc(e.message || "Network error. Please try again.")));
+  } finally { send.disabled = false; q.focus(); }
+}
+
+form.addEventListener("submit", e => { e.preventDefault(); const v = q.value.trim(); if (v && !send.disabled) { q.value = ""; q.style.height = ""; ask(v); } });
+q.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
+q.addEventListener("input", () => { q.style.height = "auto"; q.style.height = q.scrollHeight + "px"; });
+document.querySelectorAll(".example").forEach(b => b.addEventListener("click", () => ask(b.firstChild.textContent.trim())));
+$("#reset").addEventListener("click", () => location.reload());
+
+// Voice input: the browser's own speech recognition (Chrome/Edge). Hidden where unsupported.
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SR) {
+  const mic = $("#mic"); mic.hidden = false;
+  const rec = new SR(); rec.lang = "hi-IN"; rec.interimResults = true;
+  let live = false;
+  rec.onresult = e => { q.value = [...e.results].map(r => r[0].transcript).join(""); q.dispatchEvent(new Event("input")); };
+  rec.onend = () => { live = false; mic.classList.remove("live"); if (q.value.trim()) form.requestSubmit(); };
+  mic.addEventListener("click", () => { if (live) return rec.stop(); q.value = ""; live = true; mic.classList.add("live"); rec.start(); });
+}
+</script>
+</body>
+</html>

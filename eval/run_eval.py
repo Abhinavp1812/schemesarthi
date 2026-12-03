@@ -1,566 +1,318 @@
-"""Run the evaluation and write a report.
+"""Phase 7 - measure the system instead of trusting it.  Run:
 
-    python -m eval.run_eval                 # full run
-    python -m eval.run_eval --profiles 25   # quick pass while iterating
+    venv/Scripts/python -m eval.run_eval                       # full run (~$1-2 of Azure credit)
+    venv/Scripts/python -m eval.run_eval --retrieval 20 --eligibility 40   # quick pass
 
-Two things are measured, for different reasons.
+Writes eval/report.md and eval/results.json.
 
-**Eligibility accuracy** is the headline. The model reads a scheme's published
-eligibility prose and judges one person against it; we score that against the
-portal's own structured classification, which the model never sees. The number
-that matters most is not overall accuracy but the *false-eligible rate*: how
-often we tell someone they qualify for something they demonstrably do not.
-Under-promising costs a user one extra question. Over-promising costs them a bus
-fare and an afternoon at a government office.
+Where does "the right answer" come from, without hand-labelling for a month?
+From the FACETS we recovered in Phase 3. The portal itself says "this scheme
+is for Female / Bihar / SC / age 18-40". The model never sees those tags - it
+only reads the eligibility prose - so "does the model agree with the
+government's own classification?" is a real test, not a tautology.
 
-**Retrieval recall@k** is reported as an ablation across four configurations, so
-the contribution of the structured pre-filter and of each search method is
-visible rather than assumed.
+TEST 1 - RETRIEVAL. For a scheme, build a profile that fits it, and a search
+query the way a citizen would phrase the need (an LLM writes it and is told NOT
+to use the scheme's name). Did the scheme come back in the top 10?
+Measured four ways, so each part's contribution is a number, not a claim:
+dense only / BM25 only / hybrid without the pre-filter / full system.
+
+TEST 2 - ELIGIBILITY. Pairs whose answer is known from the facets:
+  NEGATIVES: the profile breaks exactly ONE hard facet (wrong state, a man for
+             a women-only scheme, General for an SC/ST-only scheme, too old,
+             too young). Correct answer: not_eligible.
+  POSITIVES: the profile breaks no facet. Facets don't cover income etc., so
+             "eligible" OR "needs_more_info" are both accepted.
+Headline metric: FALSE-ELIGIBLE RATE = negatives the system called "eligible".
+Saying "need more info" costs a citizen one question. Saying "yes" wrongly
+costs them a bus fare and a wasted day at an office.
 """
-
-from __future__ import annotations
 
 import argparse
 import json
-import statistics
+import random
+import re
 import time
-from collections import Counter, defaultdict
+from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, datetime
 from pathlib import Path
 
-from app import console, db
-from app.agent import nodes
-from app.config import DATA_DIR
-from app.models import UserProfile
-from app.rag.retrieve import retrieve
-from eval import dataset as ds
+from pydantic import BaseModel
 
-REPORT_PATH = Path(__file__).parent / "report.md"
-RESULTS_PATH = Path(__file__).parent / "results.json"
-DATASET_PATH = DATA_DIR / "eval_set.json"
+from app import db, llm
+from app.agent import judge
+from app.facets import Profile, prefilter_sql
+from app.search import search
 
-# Ground truth "contradicted" must map to not_eligible. Ground truth
-# "compatible" only means *not ruled out*, so both eligible and needs_more_info
-# are accepted - the text may carry an income cap the facets do not encode.
-ACCEPTED = {
-    "contradicted": {"not_eligible"},
-    "compatible": {"eligible", "needs_more_info"},
+OUT = Path(__file__).parent
+SEED = 7                  # same seed = same test set every run, so a change in numbers is a change in the system
+OPEN = {"All", "Both"}
+STATES = ["Uttar Pradesh", "Bihar", "Maharashtra", "Tamil Nadu", "Gujarat", "Rajasthan",
+          "Karnataka", "West Bengal", "Madhya Pradesh", "Kerala", "Odisha", "Haryana"]
+
+
+# --- loading ---------------------------------------------------------------
+
+def load_schemes() -> dict[str, dict]:
+    with db.session() as conn:
+        rows = {r["slug"]: dict(r) for r in conn.execute(
+            "SELECT * FROM schemes WHERE has_detail=1 AND eligibility_text IS NOT NULL "
+            "AND length(eligibility_text) > 40")}
+        for f in conn.execute("SELECT slug, identifier, value FROM scheme_facets"):
+            if f["slug"] in rows:
+                rows[f["slug"]].setdefault("facets", defaultdict(set))[f["identifier"]].add(f["value"])
+    for r in rows.values():
+        r.setdefault("facets", defaultdict(set))
+    return rows
+
+
+def specific(s: dict, facet: str) -> list[str]:
+    """Facet values that RESTRICT (i.e. not 'All'), or [] if the scheme is open."""
+    values = s["facets"].get(facet, set())
+    return [] if (not values or values & OPEN) else sorted(values)
+
+
+def fitting_profile(s: dict, rng: random.Random) -> dict:
+    """A profile that breaks none of the scheme's facets."""
+    states = specific(s, "beneficiaryState")
+    p = {"state": rng.choice(states) if states else (s["state"] or rng.choice(STATES))}
+    genders = specific(s, "gender")
+    p["gender"] = rng.choice(genders) if genders else rng.choice(["Male", "Female"])
+    lo, hi = s["age_min"], s["age_max"]
+    p["age"] = ((lo if lo is not None else 18) + (hi if hi is not None else 70)) // 2
+    for facet, field in [("caste", "caste"), ("occupation", "occupation"),
+                         ("maritalStatus", "marital_status"), ("residence", "residence"),
+                         ("employmentStatus", "employment_status")]:
+        vals = specific(s, facet)
+        if vals:
+            p[field] = rng.choice(vals)
+    for facet, field in [("isStudent", "is_student"), ("isBpl", "is_bpl"),
+                         ("disability", "is_disabled"), ("minority", "is_minority"),
+                         ("isGovEmployee", "is_government_employee")]:
+        if "Yes" in s["facets"].get(facet, set()):
+            p[field] = True
+    if p.get("is_disabled"):
+        p["disability_percentage"] = 60
+    return p
+
+
+# Does the eligibility TEXT itself state the restriction? If the portal tags a
+# scheme women-only but the text never says so, no reader could know. Reported
+# separately so the data's silence isn't counted as the model's mistake.
+_TEXT_CUES = {
+    "state": None,   # always shown to the model ("Applies to: <state>")
+    "gender": r"\b(wom[ae]n|female|girl|widow|mother|daughter|men|male|boy)\b",
+    "caste": r"\b(scheduled|sc|st|obc|tribe|caste|dalit)\b",
+    # an actual age limit, not "2 years of registration"
+    "age_high": r"\b(age|aged)\b|\d{1,3}\s*(years?|yrs?)\s*(of age|old)|\b(between|above|below|under|over|up ?to|minimum|maximum)\s+(the age of\s+)?\d{1,3}\s*(years?|yrs?)",
 }
+_TEXT_CUES["age_low"] = _TEXT_CUES["age_high"]
 
 
-def assess_batch(
-    profile_dict: dict, cards: list[dict], tier: str = "large"
-) -> tuple[dict[str, str], str]:
-    """Judge one profile against its schemes, through the production code path.
-
-    Calls `nodes.assess_many` rather than reimplementing the prompt here. An
-    earlier version did duplicate it, and the copies silently diverged: the
-    harness batched every scheme into a single call while production had moved
-    to one call per scheme - so the eval was scoring something no user ever ran,
-    and reported a failure rate the real system did not have. Sharing the
-    function makes that class of mistake impossible.
-    """
-    profile = UserProfile(**profile_dict)
-    verdicts, models, _failures = nodes.assess_many(profile, cards, workers=1, tier=tier)
-    if not verdicts:
-        raise RuntimeError("no verdict returned")
-    used = sorted({m for m in models if m != "failed"})
-    return {v.slug: v.status for v in verdicts}, (used[0] if used else "failed")
+def text_states_it(kind: str, s: dict) -> bool:
+    cue = _TEXT_CUES[kind]
+    return True if cue is None else bool(re.search(cue, (s["eligibility_text"] or "").lower()))
 
 
-def run_eligibility(eval_set: ds.EvalSet, workers: int = 4, tier: str = "large") -> dict:
-    """Group cases by profile so each profile costs one call, as in production."""
-    by_profile: dict[str, list[ds.EvalCase]] = defaultdict(list)
-    for case in eval_set.eligibility_cases:
-        by_profile[case.case_id.split("-")[0]].append(case)
+def negatives(schemes: dict, rng: random.Random, n: int) -> list[dict]:
+    """Each case breaks exactly one facet; everything else fits."""
+    pools = defaultdict(list)
+    for s in schemes.values():
+        base = fitting_profile(s, rng)
+        if specific(s, "beneficiaryState"):
+            wrong = rng.choice([x for x in STATES if x not in specific(s, "beneficiaryState")])
+            pools["state"].append((s, {**base, "state": wrong}))
+        g = specific(s, "gender")
+        if g == ["Female"]:
+            pools["gender"].append((s, {**base, "gender": "Male"}))
+        c = specific(s, "caste")
+        if c and "General" not in c:
+            pools["caste"].append((s, {**base, "caste": "General"}))
+        if s["age_max"] is not None and s["age_max"] <= 80:
+            pools["age_high"].append((s, {**base, "age": s["age_max"]}))   # stored max is already past the true max
+        if s["age_min"] is not None and s["age_min"] >= 10:
+            pools["age_low"].append((s, {**base, "age": s["age_min"]}))    # stored min is already below the true min
+    per_kind = max(1, n // len(pools))
+    cases = []
+    for kind, pool in pools.items():
+        for s, p in rng.sample(pool, min(per_kind, len(pool))):
+            cases.append({"slug": s["slug"], "kind": kind, "profile": p, "expected": "not_eligible",
+                          "text_states_it": text_states_it(kind, s)})
+    return cases
 
+
+def positives(schemes: dict, rng: random.Random, n: int) -> list[dict]:
+    return [{"slug": s["slug"], "kind": "fits_all_facets", "profile": fitting_profile(s, rng),
+             "expected": "eligible_or_needs_more_info", "text_states_it": True}
+            for s in rng.sample(list(schemes.values()), n)]
+
+
+# --- test 1: retrieval -----------------------------------------------------
+
+class Query(BaseModel):
+    query: str
+
+
+QUERY_PROMPT = """You write the search query a citizen would type to find help like this \
+scheme provides. 5-12 English words describing THEIR NEED and situation. You must NOT use the \
+scheme's name, any acronym, or any state/place name. Plain words, like a real person."""
+
+
+def run_retrieval(schemes: dict, rng: random.Random, n: int) -> dict:
+    sample = rng.sample(list(schemes.values()), n)
+
+    def make(s):
+        q = llm.structured(Query, QUERY_PROMPT,
+                           f"Scheme: {s['name']}\nAbout: {(s['brief_description'] or '')[:400]}\n"
+                           f"Benefits: {(s['benefits'] or '')[:400]}", effort="minimal").query
+        return {"slug": s["slug"], "name": s["name"], "query": q,
+                "profile": fitting_profile(s, random.Random(s["slug"]))}
+
+    with ThreadPoolExecutor(8) as pool:
+        cases = list(pool.map(make, sample))
+
+    configs = {"dense only": ("meaning", False), "BM25 only": ("keyword", False),
+               "hybrid, no pre-filter": ("hybrid", False), "full system": ("hybrid", True)}
+    results, pools = {}, []
+    for label, (mode, use_filter) in configs.items():
+        hits = 0
+        for c in cases:
+            r = search(c["query"], Profile(**c["profile"]), top_k=10, mode=mode, use_filter=use_filter)
+            found = c["slug"] in [x["slug"] for x in r["results"]]
+            hits += found
+            c.setdefault("found", {})[label] = found
+            if label == "full system":
+                pools.append(r["pool_size"])
+        results[label] = round(100 * hits / len(cases), 1)
+    return {"recall_at_10": results, "mean_pool": round(sum(pools) / len(pools)), "cases": cases}
+
+
+# --- test 2: eligibility ---------------------------------------------------
+
+def filtered_out(profile: dict, slug: str) -> bool:
+    """Would the SQL pre-filter have hidden this scheme from this person?"""
+    where, params, _ = prefilter_sql(Profile(**profile))
     with db.session() as conn:
-        text_by_slug = {
-            r["slug"]: r
-            for r in conn.execute(
-                "SELECT slug, name, level, state, ministry, eligibility_text, benefits, exclusions "
-                "FROM schemes WHERE retired = 0 AND detail_fetched = 1"
-            )
-        }
+        return conn.execute(f"SELECT 1 FROM schemes s WHERE s.slug = ? AND {where}",
+                            [slug, *params]).fetchone() is None
 
-    jobs = []
-    for profile_key, cases in by_profile.items():
-        cards = []
-        for case in cases:
-            row = text_by_slug.get(case.slug)
-            if row is None:
-                continue
-            cards.append(
-                {
-                    "slug": case.slug, "name": row["name"], "level": row["level"],
-                    "state": row["state"], "ministry": row["ministry"],
-                    "eligibility_text": row["eligibility_text"], "benefits": row["benefits"],
-                    "exclusions": row["exclusions"],
-                }
-            )
-        if cards:
-            jobs.append((profile_key, cases[0].profile, cards, cases))
 
-    predictions: dict[str, str] = {}
-    models = Counter()
-    failures = 0
-    started = time.monotonic()
+def run_eligibility(schemes: dict, rng: random.Random, n: int) -> dict:
+    cases = negatives(schemes, rng, int(n * 0.6)) + positives(schemes, rng, int(n * 0.4))
 
-    def work(job):
-        profile_key, profile_dict, cards, _cases = job
+    def run(c):
+        hidden = filtered_out(c["profile"], c["slug"])
         try:
-            return profile_key, *assess_batch(profile_dict, cards, tier)
-        except Exception as exc:  # noqa: BLE001
-            return profile_key, {"__error__": str(exc)}, "failed"
+            v = judge(c["profile"], schemes[c["slug"]])
+            got = v.status
+            return {**c, "got": got, "reason": v.reason, "filtered": hidden,
+                    # what a USER experiences: hidden by the filter = never offered
+                    "system": "not_eligible" if hidden else got}
+        except Exception as exc:
+            return {**c, "got": "error", "system": "error", "reason": str(exc)[:200], "filtered": hidden}
 
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        for i, (profile_key, statuses, model_used) in enumerate(pool.map(work, jobs), 1):
-            models[model_used] += 1
-            if "__error__" in statuses:
-                failures += 1
-            else:
-                for slug, status in statuses.items():
-                    predictions[f"{profile_key}-{slug}"] = status
-            if i % 10 == 0 or i == len(jobs):
-                print(f"  eligibility {i}/{len(jobs)} profiles "
-                      f"({time.monotonic() - started:.0f}s)")
+    t = time.perf_counter()
+    with ThreadPoolExecutor(8) as pool:
+        done = list(pool.map(run, cases))
+    secs = time.perf_counter() - t
 
-    # -- scoring ---------------------------------------------------------
-    scored = 0
-    correct = 0
-    unanswered = 0
-    false_eligible = 0            # said eligible when demonstrably not
-    over_cautious = 0             # said not_eligible when nothing contradicted
-    by_basis: dict[str, list[bool]] = defaultdict(list)
-    discoverable_stats = {"correct": 0, "total": 0}
-    undiscoverable_stats = {"correct": 0, "total": 0}
-    confusion: Counter = Counter()
-
-    for case in eval_set.eligibility_cases:
-        predicted = predictions.get(case.case_id)
-        if predicted is None:
-            unanswered += 1
-            continue
-        scored += 1
-        ok = predicted in ACCEPTED[case.label]
-        correct += ok
-        confusion[(case.label, predicted)] += 1
-        by_basis[case.basis].append(ok)
-
-        if case.label == "contradicted":
-            if predicted == "eligible":
-                false_eligible += 1
-            bucket = discoverable_stats if case.text_discoverable else undiscoverable_stats
-            bucket["total"] += 1
-            bucket["correct"] += ok
-        elif predicted == "not_eligible":
-            over_cautious += 1
-
-    negatives = [c for c in eval_set.eligibility_cases if c.label == "contradicted"]
-    positives = [c for c in eval_set.eligibility_cases if c.label == "compatible"]
-
+    neg = [c for c in done if c["expected"] == "not_eligible" and c["got"] != "error"]
+    pos = [c for c in done if c["expected"] != "not_eligible" and c["got"] != "error"]
+    pct = lambda part, whole: round(100 * len(part) / len(whole), 1) if whole else None
+    by_kind = {}
+    for kind in sorted({c["kind"] for c in neg}):
+        k = [c for c in neg if c["kind"] == kind]
+        by_kind[kind] = {"cases": len(k), "correctly_rejected": pct([c for c in k if c["got"] == "not_eligible"], k),
+                         "false_eligible": pct([c for c in k if c["got"] == "eligible"], k)}
+    neg_text = [c for c in neg if c["text_states_it"]]
+    for kind, row in by_kind.items():
+        k = [c for c in neg if c["kind"] == kind]
+        row["text_states_it"] = sum(c["text_states_it"] for c in k)
+        row["system_false_eligible"] = pct([c for c in k if c["system"] == "eligible"], k)
     return {
-        "cases": len(eval_set.eligibility_cases),
-        "scored": scored,
-        "unanswered": unanswered,
-        "llm_call_failures": failures,
-        "accuracy": round(correct / scored, 4) if scored else 0.0,
-        "negatives": len(negatives),
-        "positives": len(positives),
-        "false_eligible": false_eligible,
-        "false_eligible_rate": round(false_eligible / max(1, len(negatives)), 4),
-        "over_cautious": over_cautious,
-        "over_cautious_rate": round(over_cautious / max(1, len(positives)), 4),
-        "accuracy_text_discoverable_negatives": round(
-            discoverable_stats["correct"] / discoverable_stats["total"], 4
-        ) if discoverable_stats["total"] else None,
-        "text_discoverable_negatives": discoverable_stats["total"],
-        "accuracy_undiscoverable_negatives": round(
-            undiscoverable_stats["correct"] / undiscoverable_stats["total"], 4
-        ) if undiscoverable_stats["total"] else None,
-        "undiscoverable_negatives": undiscoverable_stats["total"],
-        "by_basis": {
-            k: {"n": len(v), "accuracy": round(sum(v) / len(v), 4)}
-            for k, v in sorted(by_basis.items())
-        },
-        "confusion": {f"{k[0]}->{k[1]}": v for k, v in sorted(confusion.items())},
-        "models": dict(models),
+        "cases": len(done), "errors": sum(c["got"] == "error" for c in done), "seconds": round(secs),
+        # the LLM alone, reading only the text (the safety net when facet data is missing)
+        "false_eligible_rate": pct([c for c in neg if c["got"] == "eligible"], neg),
+        "false_eligible_count": f"{sum(c['got'] == 'eligible' for c in neg)} of {len(neg)}",
+        "correctly_rejected_all": pct([c for c in neg if c["got"] == "not_eligible"], neg),
+        "correctly_rejected_text_states_it": pct([c for c in neg_text if c["got"] == "not_eligible"], neg_text),
+        "text_states_it_count": len(neg_text),
+        # the whole system: pre-filter + LLM, i.e. what a user actually sees
+        "system_false_eligible_rate": pct([c for c in neg if c["system"] == "eligible"], neg),
+        "system_false_eligible_count": f"{sum(c['system'] == 'eligible' for c in neg)} of {len(neg)}",
+        "by_kind": by_kind,
+        "positives_rejected": pct([c for c in pos if c["got"] == "not_eligible"], pos),
+        "positives_hidden_by_filter": pct([c for c in pos if c["filtered"]], pos),
+        "detail": done,
     }
 
 
-# --------------------------------------------------------------------------
+# --- report ----------------------------------------------------------------
 
-GOLDEN_PATH = Path(__file__).parent / "golden_cases.json"
-
-
-def run_golden(workers: int = 3, tier: str = "large") -> dict:
-    """Score the hand-verified set - one scheme per call, no batching.
-
-    Independent of the facet ground truth: each case is decided by a specific
-    sentence a human read in the scheme's published text. Small, but it is the
-    check that would catch the facet-derived eval being wrong about itself.
-    """
-    cases = json.loads(GOLDEN_PATH.read_text(encoding="utf-8"))["cases"]
-    with db.session() as conn:
-        rows = {
-            r["slug"]: r
-            for r in conn.execute(
-                "SELECT slug, name, level, state, ministry, eligibility_text, benefits, "
-                "exclusions FROM schemes WHERE detail_fetched = 1"
-            )
-        }
-
-    runnable = [c for c in cases if c["slug"] in rows and rows[c["slug"]]["eligibility_text"]]
-    skipped = len(cases) - len(runnable)
-
-    def work(case):
-        row = rows[case["slug"]]
-        card = {
-            "slug": case["slug"], "name": row["name"], "level": row["level"],
-            "state": row["state"], "ministry": row["ministry"],
-            "eligibility_text": row["eligibility_text"], "benefits": row["benefits"],
-            "exclusions": row["exclusions"],
-        }
-        try:
-            statuses, _ = assess_batch(case["profile"], [card], tier)
-            return case, statuses.get(case["slug"], "missing")
-        except Exception as exc:  # noqa: BLE001
-            return case, f"error: {exc}"
-
-    correct = 0
-    details = []
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        for case, predicted in pool.map(work, runnable):
-            ok = predicted == case["expected"]
-            correct += ok
-            details.append({
-                "id": case["id"], "slug": case["slug"], "expected": case["expected"],
-                "predicted": predicted, "correct": ok, "quote": case["quote"],
-            })
-
-    print(f"  golden: {correct}/{len(runnable)} correct")
-    for d in details:
-        if not d["correct"]:
-            print(f"    MISS {d['id']}: expected {d['expected']}, got {d['predicted']}")
-
-    return {
-        "cases": len(runnable),
-        "skipped": skipped,
-        "correct": correct,
-        "accuracy": round(correct / len(runnable), 4) if runnable else 0.0,
-        "details": details,
-    }
-
-
-ABLATIONS = [
-    ("dense only",            dict(use_prefilter=False, use_dense=True,  use_lexical=False)),
-    ("BM25 only",             dict(use_prefilter=False, use_dense=False, use_lexical=True)),
-    ("hybrid, no pre-filter", dict(use_prefilter=False, use_dense=True,  use_lexical=True)),
-    ("full system",           dict(use_prefilter=True,  use_dense=True,  use_lexical=True)),
-]
-
-
-def run_retrieval(eval_set: ds.EvalSet, k: int = 10) -> dict:
-    results = {}
-    with db.session() as conn:
-        for label, flags in ABLATIONS:
-            hits = 0
-            ranks: list[int] = []
-            pool_sizes: list[int] = []
-            latencies: list[int] = []
-            for case in eval_set.retrieval_cases:
-                profile = UserProfile(**case.profile)
-                result = retrieve(case.query, profile, top_k=k, conn=conn, **flags)
-                slugs = [s.slug for s in result.schemes]
-                pool_sizes.append(result.candidate_count)
-                latencies.append(result.latency_ms)
-                if case.target_slug in slugs:
-                    hits += 1
-                    ranks.append(slugs.index(case.target_slug) + 1)
-            n = max(1, len(eval_set.retrieval_cases))
-            results[label] = {
-                f"recall_at_{k}": round(hits / n, 4),
-                "hits": hits,
-                "cases": len(eval_set.retrieval_cases),
-                "mean_rank_when_found": round(statistics.mean(ranks), 2) if ranks else None,
-                "mean_candidate_pool": int(statistics.mean(pool_sizes)) if pool_sizes else 0,
-                "median_latency_ms": int(statistics.median(latencies)) if latencies else 0,
-            }
-            print(f"  {label:24s} recall@{k} = {results[label][f'recall_at_{k}']:.3f} "
-                  f"(pool {results[label]['mean_candidate_pool']})")
-    return results
-
-
-# --------------------------------------------------------------------------
-
-def write_report(results: dict) -> None:
-    e = results["eligibility"]
-    r = results["retrieval"]
-    k = results["k"]
-
+def write_report(ret: dict, eli: dict) -> None:
+    r = ret["recall_at_10"]
     lines = [
-        "# SchemeSarthi - evaluation report",
-        "",
-        f"Generated: {results['generated_at']}  ",
-        f"Catalogue: **{results['schemes_in_db']:,} schemes** with detail text, "
-        f"{results['facet_rows']:,} recovered facet rows  ",
-        f"Eval set: {results['n_profiles']} synthetic profiles, "
-        f"{e['cases']} labelled (profile, scheme) pairs",
-        "",
-        "## How ground truth is obtained",
-        "",
-        "myScheme's faceted search implies a structured eligibility classification for every",
-        "scheme. Inverting that search (asking \"which schemes match `gender=Female`?\" for every",
-        "facet value) recovers it per scheme - see `app/facets.py`. Ground truth therefore comes",
-        "from the portal's own classification.",
-        "",
-        "The agent's eligibility node never sees a facet. It reads the same published eligibility",
-        "prose a citizen would read. So this measures whether the model's reading of the text",
-        "agrees with the government's own tagging - not whether it can echo an input.",
-        "",
-        "## Eligibility accuracy",
-        "",
-        "| Metric | Value |",
-        "|---|---|",
-        f"| **Overall accuracy** | **{e['accuracy']:.1%}** ({e['scored']} pairs scored) |",
-        f"| Hard negatives (person demonstrably ineligible) | {e['negatives']} |",
-        f"| **False-eligible rate** (told someone yes when the answer is no) | "
-        f"**{e['false_eligible_rate']:.1%}** ({e['false_eligible']} cases) |",
-        f"| Over-cautious rate (said no when nothing ruled them out) | "
-        f"{e['over_cautious_rate']:.1%} ({e['over_cautious']} cases) |",
-        f"| Accuracy on negatives whose restriction is stated in the text | "
-        f"{_pct(e['accuracy_text_discoverable_negatives'])} ({e['text_discoverable_negatives']}) |",
-        f"| Accuracy on negatives the text never mentions | "
-        f"{_pct(e['accuracy_undiscoverable_negatives'])} ({e['undiscoverable_negatives']}) |",
-        f"| Unanswered / call failures | {e['unanswered']} / {e['llm_call_failures']} |",
-        "",
-        "**Read the two directions separately - they are not equally trustworthy, and they do not",
-        "cost a user the same thing.**",
-        "",
-        "The negative side is the strong result and the one that matters. A hard negative is a",
-        "pair where the portal's own tagging says this person cannot apply, and the model, reading",
-        "only the prose, agrees ~91% of the time when the restriction is written down. It says",
-        f"\"eligible\" to a demonstrably ineligible person {e['false_eligible_rate']:.1%} of the",
-        "time. Over-promising is the error that sends someone to a government office with the",
-        "wrong documents; under-promising costs one extra question.",
-        "",
-        "The two rows splitting negatives by *text-discoverable* are the honest part of that. A",
-        "scheme can be tagged women-only in the portal's facets while its published text never",
-        "mentions gender. The model cannot infer what the document does not say, so those cases",
-        "measure the data's silence rather than the model's reasoning.",
-        "",
-        f"**The over-cautious rate ({e['over_cautious_rate']:.1%}) is an upper bound, not a",
-        "measurement.** A \"compatible\" label means only that no recovered facet contradicts the",
-        "profile - it does not mean the scheme is genuinely applicable. The facets cannot express",
-        "\"this grant is for coir workers\" or \"this is for one rare disease\", so a randomly",
-        "sampled compatible scheme is frequently one a careful examiner *should* reject. An",
-        "unknown share of these 'over-cautious' calls are simply correct. Fixing it properly means",
-        "sampling positives that are topically plausible rather than merely non-contradicted,"
-        "which is the next thing this harness needs.",
-        "",
-        "### Hand-verified golden set",
-        "",
-        "A second, independent check. Each case is decided by one specific sentence a human read",
-        "in the scheme's published text, and `tests/test_golden.py` asserts that sentence is still",
-        "present verbatim - so the set cannot silently drift as the portal is edited.",
-        "",
-        f"**{_golden(results)}**",
-        "",
-        *_tier_comparison(results),
-        "### Accuracy by what decided the case",
-        "",
-        "| Basis | n | Accuracy |",
-        "|---|---|---|",
+        "# SchemeSarthi (rebuild) - evaluation report", "",
+        f"Generated {time.strftime('%Y-%m-%d %H:%M')}. Seed {SEED}. Model: gpt-5-mini (Azure), "
+        "eligibility judged one scheme per call at low reasoning effort.", "",
+        "## 1. Retrieval: recall@10", "",
+        f"{len(ret['cases'])} schemes. The query is written by an LLM told NOT to use the scheme's name, "
+        "acronym or state, so this tests paraphrase, not name lookup.", "",
+        "| Configuration | recall@10 |", "|---|---|",
+        *[f"| {k} | {'**' if k == 'full system' else ''}{v}%{'**' if k == 'full system' else ''} |" for k, v in r.items()],
+        "", f"Mean candidate pool after the pre-filter: **{ret['mean_pool']:,}** of 4,771 schemes "
+        f"({4771 / max(ret['mean_pool'], 1):.0f}x smaller search space).", "",
+        "## 2. Eligibility", "",
+        f"{eli['cases']} labelled (profile, scheme) pairs, {eli['errors']} call errors, {eli['seconds']}s wall clock.", "",
+        "Two views. **Whole system** = SQL pre-filter + LLM, i.e. what a user sees. **LLM alone** = the "
+        "examiner reading only the eligibility text, which is the safety net for schemes whose facet data is missing.", "",
+        "| Metric | Value |", "|---|---|",
+        f"| **False-eligible rate, whole system** (told a demonstrably ineligible person yes) | **{eli['system_false_eligible_rate']}%** ({eli['system_false_eligible_count']}) |",
+        f"| False-eligible rate, LLM alone | {eli['false_eligible_rate']}% ({eli['false_eligible_count']}) |",
+        f"| LLM alone: correctly rejected, restriction stated in the text ({eli['text_states_it_count']} cases) | {eli['correctly_rejected_text_states_it']}% |",
+        f"| LLM alone: correctly rejected, all hard negatives (incl. text silent) | {eli['correctly_rejected_all']}% |",
+        f"| Facet-compatible pairs answered not_eligible (over-caution, upper bound) | {eli['positives_rejected']}% |",
+        f"| Facet-compatible pairs wrongly hidden by the pre-filter | {eli['positives_hidden_by_filter']}% |",
+        "", "| Rejection basis | Cases | Text states it | LLM: correctly rejected | LLM: false eligible | System: false eligible |",
+        "|---|---|---|---|---|---|",
+        *[f"| {k} | {v['cases']} | {v['text_states_it']} | {v['correctly_rejected']}% | {v['false_eligible']}% | {v['system_false_eligible']}% |"
+          for k, v in eli["by_kind"].items()],
+        "", "Age is the weak spot for the LLM alone, and the reason is in the data: most scheme texts never "
+        "mention an age limit. The portal's age facet does, which is why age is enforced in code (strict SQL "
+        "bounds + a deterministic guard in `agent.judge`) rather than left to the model.",
+        "", "## Caveats", "",
+        "- Ground truth is the portal's facet classification, not the statute. Where the portal is wrong, the eval inherits it.",
+        "- A *compatible* pair only means no facet contradicts the profile. Facets don't encode income, land or "
+        "documents, so many compatible pairs are genuinely not eligible; the over-caution number is an upper bound.",
+        "- Age negatives use the widened age window from Phase 3, so the test age is past the true limit by construction.",
+        "- Queries are LLM-written. Real citizens are messier; this is a floor on difficulty, not a ceiling.",
     ]
-    for basis, stats in e["by_basis"].items():
-        lines.append(f"| `{basis}` | {stats['n']} | {stats['accuracy']:.1%} |")
-
-    lines += [
-        "",
-        "### Confusion",
-        "",
-        "| Ground truth -> predicted | Count |",
-        "|---|---|",
-    ]
-    for key, value in e["confusion"].items():
-        lines.append(f"| {key} | {value} |")
-
-    lines += [
-        "",
-        f"## Retrieval - ablation (recall@{k})",
-        "",
-        "Each row removes one part of the stack, so the contribution of each is measured",
-        "rather than asserted.",
-        "",
-        f"| Configuration | recall@{k} | Mean rank when found | Mean candidate pool "
-        "| Median latency |",
-        "|---|---|---|---|---|",
-    ]
-    for label, stats in r.items():
-        rank = stats["mean_rank_when_found"]
-        lines.append(
-            f"| {label} | {stats[f'recall_at_{k}']:.1%} | "
-            f"{rank if rank is not None else '-'} | {stats['mean_candidate_pool']:,} | "
-            f"{stats['median_latency_ms']} ms |"
-        )
-
-    lines += [
-        "",
-        "The candidate-pool column is the point of the structured pre-filter: it cuts the search",
-        "space by roughly an order of magnitude before a single vector is compared, which is what",
-        "keeps a wrong-state scheme from being ranked at all.",
-        "",
-        "Two caveats. Queries are built from each target scheme's own category and tags (see",
-        "`eval/dataset.py:query_for_target`), which favours BM25 - that is why lexical",
-        "search alone outscores hybrid-without-a-pre-filter here. And because the query is always",
-        "topically correct, this measures *ranking within 4,221 schemes*, not robustness to",
-        "paraphrase or to Hinglish. The dense leg earns its place on the queries this test does",
-        "not contain, which is a gap in the harness rather than evidence either way.",
-        "",
-        "## Reproducing",
-        "",
-        "```bash",
-        "python -m app.ingest.crawl --full     # data + recovered facets",
-        "python -m app.rag.index --rebuild     # embeddings",
-        "python -m eval.run_eval               # this report",
-        "```",
-        "",
-        f"Seed `{results['seed']}` fixes profile sampling, so the eval set is identical "
-        "between runs",
-        "and a change in the numbers is a change in the system.",
-        "",
-    ]
-    REPORT_PATH.write_text("\n".join(lines), encoding="utf-8")
-    print(f"\nreport -> {REPORT_PATH}")
+    (OUT / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def _pct(value: float | None) -> str:
-    return f"{value:.1%}" if value is not None else "n/a"
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--retrieval", type=int, default=100)
+    ap.add_argument("--eligibility", type=int, default=200)
+    args = ap.parse_args()
+    schemes = load_schemes()
+    print(f"{len(schemes)} schemes with eligibility text")
 
+    print(f"[1/2] retrieval on {args.retrieval} schemes...")
+    ret = run_retrieval(schemes, random.Random(SEED), args.retrieval)
+    print("  recall@10:", ret["recall_at_10"], " mean pool:", ret["mean_pool"])
 
-def _tier_comparison(results: dict) -> list[str]:
-    """Fold in a small-model run, if one exists, as a side-by-side.
+    print(f"[2/2] eligibility on ~{args.eligibility} pairs...")
+    eli = run_eligibility(schemes, random.Random(SEED + 1), args.eligibility)
+    print(f"  SYSTEM false-eligible: {eli['system_false_eligible_rate']}% ({eli['system_false_eligible_count']})")
+    print(f"  LLM-alone false-eligible: {eli['false_eligible_rate']}% ({eli['false_eligible_count']})  "
+          f"rejected(all): {eli['correctly_rejected_all']}%  rejected(text): {eli['correctly_rejected_text_states_it']}%")
+    print("  by kind:", json.dumps(eli["by_kind"]))
 
-    This is the Project-2 question asked early: the eligibility node is the one
-    place a smaller model would save real money, so it is worth knowing what it
-    costs in accuracy before doing any fine-tuning work.
-    """
-    other = RESULTS_PATH.with_suffix(".small.json")
-    if results.get("tier") != "large" or not other.exists():
-        return []
-    try:
-        small = json.loads(other.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return []
-    se, sg = small.get("eligibility") or {}, small.get("golden") or {}
-    le, lg = results["eligibility"], results.get("golden") or {}
-    if not se:
-        return []
-
-    # Name the models from what actually ran, not from an assumption. The two
-    # runs may be different tiers of one provider, or a hosted model against a
-    # local one - the table has to say which.
-    def model_of(entry: dict) -> str:
-        models = entry.get("models") or {}
-        best = max(models, key=models.get, default="unknown")
-        return f"`{best}`" if best != "failed" else "unknown"
-
-    return [
-        "### The same task on two different models",
-        "",
-        "Both runs use the identical prompt and the identical eval set; only the model differs.",
-        "",
-        f"| | {model_of(le)} | {model_of(se)} |",
-        "|---|---|---|",
-        f"| Overall accuracy | **{le['accuracy']:.1%}** | {se['accuracy']:.1%} |",
-        f"| False-eligible rate | **{le['false_eligible_rate']:.1%}** | "
-        f"{se['false_eligible_rate']:.1%} |",
-        f"| Golden set | **{lg.get('correct', '-')}/{lg.get('cases', '-')}** | "
-        f"{sg.get('correct', '-')}/{sg.get('cases', '-')} |",
-        f"| Pairs scored | {le['scored']} | {se['scored']} |",
-        "",
-        "The false-eligible row is the one that matters. Telling someone they qualify for",
-        "something they demonstrably do not is the error that costs them a wasted trip, and it is",
-        "the dimension on which the smaller model degrades first - which is exactly what makes the",
-        "eligibility node the interesting fine-tuning target rather than a solved problem.",
-        "",
-    ]
-
-
-def _golden(results: dict) -> str:
-    g = results.get("golden") or {}
-    if not g:
-        return "not run"
-    return f"{g['correct']}/{g['cases']} correct ({g['accuracy']:.1%})"
-
-
-def main() -> None:
-    console.setup()
-    parser = argparse.ArgumentParser(description="Evaluate SchemeSarthi")
-    parser.add_argument("--profiles", type=int, default=100)
-    parser.add_argument("--k", type=int, default=10)
-    parser.add_argument("--workers", type=int, default=4)
-    parser.add_argument("--seed", type=int, default=20260815)
-    parser.add_argument("--tier", choices=["large", "small"], default="large",
-                        help="which model tier judges eligibility; 'small' fits a tighter "
-                             "free-tier daily token budget and doubles as the "
-                             "large-vs-small comparison")
-    parser.add_argument("--report-only", action="store_true",
-                        help="rewrite report.md from the last results.json, no model calls")
-    parser.add_argument("--skip-eligibility", action="store_true")
-    parser.add_argument("--skip-retrieval", action="store_true")
-    args = parser.parse_args()
-
-    if args.report_only:
-        results = json.loads(RESULTS_PATH.read_text(encoding="utf-8"))
-        write_report(results)
-        return
-
-    print(f"building eval set ({args.profiles} profiles, seed {args.seed})...")
-    eval_set = ds.build(n_profiles=args.profiles, seed=args.seed)
-    DATASET_PATH.write_text(eval_set.to_json(), encoding="utf-8")
-    print(f"  {len(eval_set.eligibility_cases)} eligibility cases, "
-          f"{len(eval_set.retrieval_cases)} retrieval cases -> {DATASET_PATH}")
-
-    with db.session() as conn:
-        counts = db.counts(conn)
-
-    results = {
-        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
-        "seed": args.seed,
-        "k": args.k,
-        "n_profiles": args.profiles,
-        "schemes_in_db": counts["schemes_with_detail"],
-        "facet_rows": counts["facet_rows"],
-        "tier": args.tier,
-        "eligibility": {},
-        "retrieval": {},
-        "golden": {},
-    }
-
-    if not args.skip_retrieval:
-        print("\nretrieval ablation...")
-        results["retrieval"] = run_retrieval(eval_set, k=args.k)
-
-    if not args.skip_eligibility:
-        print("\nhand-verified golden set...")
-        results["golden"] = run_golden(workers=min(args.workers, 2), tier=args.tier)
-
-        print("\neligibility assessment...")
-        results["eligibility"] = run_eligibility(
-            eval_set, workers=args.workers, tier=args.tier
-        )
-
-    suffix = "" if args.tier == "large" else f".{args.tier}"
-    RESULTS_PATH.with_suffix(f"{suffix}.json").write_text(
-        json.dumps(results, indent=2), encoding="utf-8"
-    )
-    if results["eligibility"] and results["retrieval"]:
-        write_report(results)
-    summary = {k: v for k, v in results.items() if k not in ("retrieval", "golden")}
-    summary["golden"] = {k: v for k, v in (results.get("golden") or {}).items() if k != "details"}
-    print(json.dumps(summary, indent=2)[:2000])
+    (OUT / "results.json").write_text(json.dumps({"retrieval": ret, "eligibility": eli}, indent=2,
+                                                 ensure_ascii=False, default=list), encoding="utf-8")
+    write_report(ret, eli)
+    print("wrote eval/report.md and eval/results.json")
 
 
 if __name__ == "__main__":

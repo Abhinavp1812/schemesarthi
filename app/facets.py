@@ -1,32 +1,29 @@
-"""The facet layer: structured eligibility, recovered rather than guessed.
+"""Phase 3 - the big idea: recover eligibility WITHOUT an LLM.
 
-myScheme's own website has a faceted search - "show me schemes for a female SC
-farmer in Bihar aged 30". That means the portal already holds a structured
-eligibility classification for all ~4,800 schemes. It just never exposes it on a
-per-scheme basis; it only lets you filter.
+myscheme.gov.in lets you FILTER schemes by state, gender, caste, age... So the
+portal already knows, for every scheme, who it is for. It just never shows that
+per scheme. We invert the search: for every facet value ask "which schemes
+match?" and write down the answer.
 
-So we invert it. For every value of every facet we ask the search API "which
-schemes match?" and record the answer. Union those responses and you have
-recovered, per scheme, the government's own structured eligibility tags - with
-zero LLM extraction and therefore zero hallucination.
+    gender = Female   -> 790 slugs   -> 790 rows ("<slug>", "gender", "Female")
+    caste  = ST       -> 341 slugs   -> ...
 
-That recovered table does two jobs:
-  1. a fast, deterministic pre-filter in front of vector search, and
-  2. ground truth for the eval harness.
+Union all of that = the government's own eligibility tags, per scheme, with
+zero hallucination. It does two jobs later:
+  1. a SQL pre-filter in front of search (Phase 4)
+  2. ground truth for the evaluation (Phase 7)
 
-Design rule: the pre-filter is deliberately recall-oriented. Where the facet
-data is coarse (age is only sampled on a grid) or missing, we keep the scheme in
-the candidate pool and let the LLM read the real eligibility paragraph. Losing a
-scheme here is unrecoverable; passing a spurious one downstream is cheap.
+Rule we never break: UNKNOWN NEVER EXCLUDES. If the user hasn't told us
+something, or a scheme has no facet data, the scheme stays in. Dropping a
+scheme here can never be undone later; keeping a wrong one is cheap, because
+the LLM eligibility check rejects it.
 """
 
-from __future__ import annotations
+from pydantic import BaseModel
 
-from app.models import UserProfile
-
-# Facets that actually gate who may apply. `open_value` is the facet value that
-# means "no restriction on this dimension".
-ELIGIBILITY_FACETS: dict[str, str | None] = {
+# Facets that decide WHO may apply. The value is the facet's "no restriction"
+# label: a scheme tagged gender=All is open to everyone.
+ELIGIBILITY_FACETS: dict[str, str] = {
     "beneficiaryState": "All",
     "gender": "All",
     "caste": "All",
@@ -36,38 +33,76 @@ ELIGIBILITY_FACETS: dict[str, str | None] = {
     "occupation": "All",
 }
 
-# Yes/No facets. A scheme tagged "Yes" is *restricted* to people with that
-# attribute; a scheme tagged "No" places no restriction. We therefore only need
-# to crawl the "Yes" set - the "No" set is its exact complement.
+# Yes/No facets. "Yes" means the scheme is ONLY for that group (e.g. students).
+# We only crawl the "Yes" list: the "No" list is simply everything else.
 BINARY_FACETS: dict[str, str] = {
     "minority": "is_minority",
     "disability": "is_disabled",
     "isBpl": "is_bpl",
     "isGovEmployee": "is_government_employee",
     "isStudent": "is_student",
-    "isEconomicDistress": "",  # no direct profile field; kept for transparency
 }
 
-# Facets that describe a scheme rather than restrict its audience. Crawled
-# because they power browsing, analytics and the /schemes endpoint.
-METADATA_FACETS = [
-    "schemeCategory",
-    "nodalMinistryName",
-    "level",
-    "benefitTypes",
-    "applicationMode",
-    "schemeType",
-    "dbtScheme",
-]
+# Describe a scheme rather than restrict it. Useful for browsing / analytics.
+METADATA_FACETS = ["schemeCategory", "level", "benefitTypes", "schemeType"]
 
-# Ages at which we sample the range facet. Chosen around the thresholds Indian
-# schemes actually use (14/18/21 for students, 58/60 for pension, 65/70/80 for
-# senior citizens) rather than a uniform grid, so a modest number of queries
-# pins down most real boundaries.
+# Age is a RANGE facet: you ask "schemes open to a 25-year-old?". We can't ask
+# every age, so we sample ages around the thresholds Indian schemes actually
+# use (18/21 for students, 58/60 for pension, 60/65/70/80 for seniors).
 AGE_GRID = [0, 5, 10, 14, 16, 18, 21, 25, 30, 35, 40, 45, 50, 55, 58, 60, 65, 70, 75, 80, 100]
 
-# Maps a UserProfile attribute onto the facet whose values it must match.
-PROFILE_TO_FACET: dict[str, str] = {
+
+def age_window(seen_at: list[int]) -> tuple[int | None, int | None]:
+    """Turn "this scheme appeared at ages 18..70" into a SAFE (min, max).
+
+    If a scheme shows up at 18 but not at 16, its real minimum is 17 or 18. We
+    don't know which, so we store 16: a 17-year-old is kept and the LLM reads
+    the exact rule from the text. Too wide is fine; too narrow loses people.
+    Returns (None, None) when the scheme appears at every sampled age.
+    """
+    ages = sorted(set(seen_at))
+    if not ages or ages == AGE_GRID:
+        return None, None
+    lo, hi = AGE_GRID.index(ages[0]), AGE_GRID.index(ages[-1])
+    age_min = None if lo == 0 else AGE_GRID[lo - 1]
+    age_max = None if hi == len(AGE_GRID) - 1 else AGE_GRID[hi + 1]
+    return age_min, age_max
+
+
+def age_is_uncertain(age: int | None, age_min: int | None, age_max: int | None) -> bool:
+    """True when `age` falls between a stored bound and the first age the portal
+    actually confirmed - e.g. 17 for a scheme absent at 16 but present at 18.
+    The real limit is somewhere in that gap, so nobody there gets a confident yes."""
+    if age is None:
+        return False
+    if age_min is not None and age_min in AGE_GRID[:-1]:
+        if age < AGE_GRID[AGE_GRID.index(age_min) + 1]:
+            return True
+    if age_max is not None and age_max in AGE_GRID[1:]:
+        if age > AGE_GRID[AGE_GRID.index(age_max) - 1]:
+            return True
+    return False
+
+
+class Profile(BaseModel):
+    """What we know about the person. None = not told yet (never means "no")."""
+    age: int | None = None
+    gender: str | None = None             # "Male" / "Female" / "Transgender"
+    state: str | None = None              # full name, e.g. "Uttar Pradesh"
+    caste: str | None = None              # e.g. "Scheduled Caste (SC)"
+    residence: str | None = None          # "Urban" / "Rural"
+    marital_status: str | None = None
+    employment_status: str | None = None
+    occupation: str | None = None
+    is_student: bool | None = None
+    is_bpl: bool | None = None
+    is_disabled: bool | None = None
+    is_minority: bool | None = None
+    is_government_employee: bool | None = None
+    disability_percentage: int | None = None
+
+
+PROFILE_FIELD_TO_FACET = {
     "state": "beneficiaryState",
     "gender": "gender",
     "caste": "caste",
@@ -78,92 +113,59 @@ PROFILE_TO_FACET: dict[str, str] = {
 }
 
 
-def bracket_age_range(observed: list[int]) -> tuple[int | None, int | None]:
-    """Widen a grid observation into a conservative age window.
+def prefilter_sql(p: Profile) -> tuple[str, list, list[str]]:
+    """Profile -> SQL WHERE clause over schemes `s`. Returns (sql, params, reasons).
 
-    We only know the scheme accepts the sampled ages. If it accepts 18 but not
-    16, the true lower bound is somewhere in (16, 18] - so we report 16 and keep
-    17-year-olds in the candidate pool rather than silently dropping them.
-    Returns (None, None) when the scheme accepts every sampled age, i.e. it has
-    no age restriction we can detect.
+    Each rule reads: "this scheme has NO data for the facet, OR it accepts the
+    user's value (or 'All')". The first half is "unknown never excludes".
     """
-    if not observed:
-        return None, None
-    observed = sorted(set(observed))
-    if observed == AGE_GRID:
-        return None, None
+    sql, params, why = [], [], []
 
-    lo = observed[0]
-    hi = observed[-1]
-    lo_idx = AGE_GRID.index(lo)
-    hi_idx = AGE_GRID.index(hi)
-
-    age_min = None if lo_idx == 0 else AGE_GRID[lo_idx - 1]
-    age_max = None if hi_idx == len(AGE_GRID) - 1 else AGE_GRID[hi_idx + 1]
-    return age_min, age_max
-
-
-def build_prefilter(profile: UserProfile) -> tuple[str, list, list[str]]:
-    """Translate a profile into a SQL WHERE fragment over the facet tables.
-
-    Returns (sql, params, explanations). Every clause is written as
-    "no facet row exists for this scheme OR one of them matches", so a scheme
-    whose data we never recovered is never excluded on that basis.
-    """
-    clauses: list[str] = []
-    params: list = []
-    why: list[str] = []
-
-    for field, identifier in PROFILE_TO_FACET.items():
-        value = getattr(profile, field, None)
+    for field, facet in PROFILE_FIELD_TO_FACET.items():
+        value = getattr(p, field)
         if value is None:
-            continue
-        open_value = ELIGIBILITY_FACETS[identifier]
-        accepted = [value] + ([open_value] if open_value else [])
-        placeholders = ",".join("?" for _ in accepted)
-        clauses.append(
-            f"""(
-                NOT EXISTS (SELECT 1 FROM scheme_facets f
-                            WHERE f.slug = s.slug AND f.identifier = ?)
-                OR EXISTS (SELECT 1 FROM scheme_facets f WHERE f.slug = s.slug
-                           AND f.identifier = ? AND f.value IN ({placeholders}))
-            )"""
-        )
-        params.extend([identifier, identifier, *accepted])
-        why.append(f"{identifier} in {accepted}")
+            continue                                   # user didn't say -> no filter
+        accepted = [value, ELIGIBILITY_FACETS[facet]]  # their value, or "open to all"
+        sql.append(f"""(
+            NOT EXISTS (SELECT 1 FROM scheme_facets f
+                        WHERE f.slug = s.slug AND f.identifier = ?)
+            OR EXISTS (SELECT 1 FROM scheme_facets f
+                       WHERE f.slug = s.slug AND f.identifier = ? AND f.value IN (?, ?)))""")
+        params += [facet, facet, *accepted]
+        why.append(f"{facet} in {accepted}")
 
-    # Binary facets: exclude a restricted scheme only when the person has
-    # explicitly told us they are not in that group.
-    #
-    # Unknown must mean "keep it". Treating unknown as No looks safer but is
-    # not: roughly 900 of 4,800 schemes carry one of these flags, so a user who
-    # simply has not mentioned being a student loses every student scheme before
-    # the model ever reads a word of them. Recall lost here cannot be recovered
-    # downstream, whereas a scheme that survives into the shortlist is handled
-    # properly - the eligibility node returns `needs_more_info` and names the
-    # missing fact, and the agent can ask for it.
-    for identifier, field in BINARY_FACETS.items():
-        if not field:
-            continue
-        if getattr(profile, field, None) is False:
-            clauses.append(
-                """(NOT EXISTS (SELECT 1 FROM scheme_facets f WHERE f.slug = s.slug
-                                AND f.identifier = ? AND f.value = 'Yes'))"""
-            )
-            params.append(identifier)
-            why.append(f"{identifier}=No -> restricted schemes excluded")
+    # Backstop for state. Some schemes carry NO state facet at all (Ladakh is
+    # missing from the portal's state filter), so the rule above keeps them for
+    # everyone - a Bihar widow was shown a Ladakh pension. But the scheme's own
+    # record still names its state, and that is known data, not "unknown".
+    if p.state is not None:
+        sql.append("""(EXISTS (SELECT 1 FROM scheme_facets f WHERE f.slug = s.slug
+                               AND f.identifier = 'beneficiaryState')
+                       OR s.state IS NULL OR s.state = ?)""")
+        params.append(p.state)
 
-    if profile.age is not None:
-        clauses.append("(s.age_min IS NULL OR s.age_min <= ?)")
-        params.append(profile.age)
-        clauses.append("(s.age_max IS NULL OR s.age_max >= ?)")
-        params.append(profile.age)
-        why.append(f"age {profile.age} within scheme window")
+    # "Only for students" schemes are removed only if the user said "I am NOT a
+    # student". Not mentioning it is not the same as no.
+    for facet, field in BINARY_FACETS.items():
+        if getattr(p, field) is False:
+            sql.append("""(NOT EXISTS (SELECT 1 FROM scheme_facets f
+                           WHERE f.slug = s.slug AND f.identifier = ? AND f.value = 'Yes'))""")
+            params.append(facet)
+            why.append(f"{facet}=No -> '{facet}-only' schemes removed")
 
-    if profile.disability_percentage is not None:
-        clauses.append("(s.disability_pct_min IS NULL OR s.disability_pct_min <= ?)")
-        params.append(profile.disability_percentage)
-        why.append(f"disability >= {profile.disability_percentage}%")
+    if p.age is not None:
+        # STRICT comparison. A stored bound is a grid age where we asked the
+        # portal and it said "not this scheme". A 16-year-old against a stored
+        # minimum of 16 is therefore a known no. (It used to be <=, and the eval
+        # caught 16-year-olds being told they qualified for adult-only schemes
+        # whose text never mentions age.)
+        sql.append("(s.age_min IS NULL OR s.age_min < ?) AND (s.age_max IS NULL OR s.age_max > ?)")
+        params += [p.age, p.age]
+        why.append(f"age {p.age} inside the scheme's age window")
 
-    sql = " AND ".join(clauses) if clauses else "1=1"
-    return sql, params, why
+    if p.disability_percentage is not None:
+        sql.append("(s.disability_pct_min IS NULL OR s.disability_pct_min <= ?)")
+        params.append(p.disability_percentage)
+        why.append(f"disability {p.disability_percentage}% meets the minimum")
+
+    return (" AND ".join(sql) or "1=1"), params, why
